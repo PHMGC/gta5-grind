@@ -600,6 +600,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
         <div class="linha">${acima && !ver ? `piso do limite: ${$(piso)}/h · ` : ""}${regra}${acima
           ? `<button type="button" class="btn mini" data-verlim="${h.id}">${ver ? "ver ritmo atual" : "ver limite"}</button>` : ""}</div>
         ${extra}
+        ${parceiro(x, "rep", pct, fa)}
       </div>`;
   };
   const hm = t => new Date(t).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
@@ -674,13 +675,13 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
   };
   // intervalo no mesmo formato do host: "menor a maior/h · maior do golpe (dourado)"
   const faixa = (a, b, g, f, suf) => `${b > a ? `${f(a)} a ` : ""}${f(b)}${suf}${g > b ? `<span class="esp"> · ${f(g)}</span>` : ""}`;
-  // o que o parceiro ganha: ritmo sem limite (por replay) ou run completa
-  const parceiro = (x, tipo, pct) => {
+  // o que o parceiro ganha: replays (porH = replays por hora: sem limite 60/rm, ou o ritmo da caixa do limite) ou run completa
+  const parceiro = (x, tipo, pct, porH = 60 / x.rm) => {
     if (E.modo !== "dupla") return "";
     const quem = x.np > 1 ? `cada parceiro (${x.np})` : "parceiro";
     if (!x.pa) return blocoPar(quem, "fixo menor", null, pct, "sem valor na base");
     if (tipo === "run") { const v = x.pa(x.rep), h = v / x.fm * 60; return blocoPar(quem, `${$(h)}/h`, [h, h, h], pct, `${$(v)} na run`); }
-    const [a, b, g] = [x.vmn, x.vat, x.vgl].map(x.pa), ph = v => v / x.rm * 60;
+    const [a, b, g] = [x.vmn, x.vat, x.vgl].map(x.pa), ph = v => v * porH;
     return blocoPar(quem, faixa(ph(a), ph(b), ph(g), $, "/h"), [ph(a), ph(b), ph(g)], pct, `${faixa(a, b, g, $, "")} por replay`);
   };
   const linha = (h, x, max) => {
