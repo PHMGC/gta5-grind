@@ -124,6 +124,19 @@ li.h.fora:hover, li.h.fora:focus-within { opacity: 1; }
 .btn.feito:disabled, .btn.feito:disabled:hover { background: var(--card-2); border-color: var(--line); color: var(--muted); font-weight: 500; opacity: .6; cursor: not-allowed; }
 .btn.feito.des { background: var(--card-2); border-color: var(--line); color: var(--muted); font-weight: 500; }
 .chip.cut { border-color: #4a3a5e; color: var(--duo); }
+.par { color: var(--duo) !important; }
+/* bloco do parceiro dentro das caixas de valor (2+) */
+.pr { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #4a3a5e; }
+/* o bloco desce para a base da caixa, alinhado entre as caixas do mesmo cartão */
+.v:has(> .pr) { display: flex; flex-direction: column; }
+.v:has(> .pr) > .pr { margin-top: auto; }
+.v:has(> .pr) > :has(+ .pr) { margin-bottom: 10px; }
+.pr .rot > span:first-child { color: var(--duo) !important; }
+.pr .big { color: var(--duo) !important; font-size: 18px !important; }
+.pr .trilho { height: 6px; margin: 5px 0; }
+.pr .trilho i:first-child { background: var(--duo) !important; }
+.pr .trilho i.ext { background: repeating-linear-gradient(90deg, #8a6fb0 0 4px, transparent 4px 7px) !important; }
+.pr .trilho i.ext.esp { background: repeating-linear-gradient(90deg, var(--gold) 0 4px, transparent 4px 7px) !important; }
 .obs { margin: 0; font-size: 13px; color: var(--muted); }
 .lim { margin: 5px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
 .lim::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transform: translateY(-1px); }
@@ -395,7 +408,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
      dupla: {T: 683550, Td: 367500, S: 0, cut: "fixo", rm: 10, fm: 45, obs: "Parceiro ganha um fixo menor."}},
     {id: "cluckin", n: "Cluckin' Bell Farm Raid", c: [], lim: [1.5e6, "$1,5M/h"],
      solo: {r: 600000, d: 400000, rm: 15, fm: 50, obs: "Sem versão Hard."},
-     dupla: {T: 600000, Td: 400000, S: 0, cut: "fixo", rm: 15, fm: 50, obs: "Parceiro ganha $50k fixo."}},
+     dupla: {T: 600000, Td: 400000, S: 0, cut: "fixo", P: 50000, rm: 15, fm: 50, obs: "Parceiro ganha $50k fixo."}},
     {id: "dd3", n: "Doomsday Ato III", c: [["Facility", 1.25e6]], custo: 25000, solo: null,
      dupla: {T: 2474550, Td: 2025000, S: 25000, cut: "livre", rm: 30, fm: 150, obs: "A Facility libera os 3 atos."}},
     // Doomsday: valores corrigidos em 16/07/2026 (base: normal $877.500 / $1.282.500 / $1.620.000), Hard ×1,25, 1ª da semana ×1,222
@@ -430,13 +443,13 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
 
   // missões: pag = líquido por vez, t = minutos com a viagem, cd = cooldown, lim = [n, "dia"|"semana"], rr = melhor variante,
   // bonus = [multiplicador, início, fim] da Newswire (data/manual/bonus_semana_atual.yaml)
-  // valores do modelo do projeto (data/plano/modelo.yaml)
+  // valores do modelo do projeto (data/plano/modelo.yaml); par = o que cada parceiro ganha por vez no 2+ (wiki, na base)
   const MS = [
     {id: "security", n: "Security Contracts", c: [P.agency], pag: 50000, t: 16, cd: 5, obs: "Também enche o cofre da Agency."},
-    {id: "payphone", n: "Payphone Hits", c: [P.agency], pag: 45000, rr: 85000, t: 11, cd: 10, obs: "$85k com o bônus de método."},
+    {id: "payphone", n: "Payphone Hits", c: [P.agency], pag: 45000, rr: 85000, par: 25000, t: 11, cd: 10, obs: "$85k com o bônus de método."},
     {id: "fib", n: "The FIB Files", c: [P.garment], pag: 150000, t: 33, cd: 5, bonus: [2, "2026-12-03", "2026-12-09"], obs: ""},
     {id: "tow", n: "Tow Truck Services", c: [P.salvage, P.tow], pag: 35000, t: 10, cd: 2, obs: ""},
-    {id: "autoshop", n: "Auto Shop Robbery Contracts", c: [P.autoshop], pag: 162000, t: 52, cd: 60, obs: ""},
+    {id: "autoshop", n: "Auto Shop Robbery Contracts", c: [P.autoshop], pag: 162000, par: 50000, t: 52, cd: 60, obs: ""},
     {id: "export", n: "Export Mixed Goods", c: [P.office, P.whp], pag: 50000, t: 18, cd: 48, obs: ""},
     {id: "shorttrips", n: "Short Trips", c: [P.agency], pag: 50000, rr: 62500, t: 19, cd: 0, duo: 1, obs: "Só em grupo. $62,5k no Hard."},
     {id: "ammu", n: "Ammu-Nation Contract", c: [P.bunker], pag: 50000, t: 4, cd: 48, obs: "Excedente do Bunker."},
@@ -446,7 +459,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     {id: "laundering", n: "Money Laundering", c: [P.carwash], pag: 35000, t: 20, cd: 5, bonus: [3, "2026-12-03", "2026-12-09"], obs: ""},
     {id: "special", n: "Special Cargo", c: [P.office, P.whp], custo: [18000, "em caixas por vez"], pag: 27000, rr: 42000, t: 21, cd: 5,
      obs: "Venda amortizada. Intervalo: armazém pequeno → grande."},
-    {id: "lsa", n: "LSA Operations", c: [P.avenger], pag: 57500, t: 33, cd: 20, bonus: [2, "2026-12-10", "2026-12-16"], obs: ""},
+    {id: "lsa", n: "LSA Operations", c: [P.avenger], pag: 57500, par: 30000, t: 33, cd: 20, bonus: [2, "2026-12-10", "2026-12-16"], obs: ""},
     {id: "madrazo", n: "Madrazo Hits", c: [], pag: 20000, rr: 30000, t: 13, cd: 5, obs: "$30k com a arma preferida."},
     // diárias e semanais
     {id: "hswtt", n: "HSW Time Trials", c: [P.hsw], pag: 250000, t: 8, lim: [1, "semana"], obs: "Qualquer carro com HSW."},
@@ -535,11 +548,15 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
   const calc = h => {
     const g = h[E.modo];
     if (!g) return null;
-    let rep, best, depois, parte = null, p = 1;
+    let rep, best, depois, parte = null, p = 1, pa = null, np = 1;
     if (E.modo === "solo") { rep = g.r; best = g.rr; depois = g.d; }
     else {
       const c4 = Math.min(E.cut, 55);
       p = g.cut === "livre" ? E.cut / 100 : g.cut === "livre4" ? c4 / 100 : g.cut === "fixo" ? 1 : g.cut;
+      // parceiro: o resto do take (nos de 4, dividido igual entre os 3) ou o fixo da base (g.P; sem valor = null).
+      // O take sai do valor do host: take = (host + setup) / parte do host
+      np = g.cut === "livre4" ? 3 : 1;
+      pa = g.cut === "fixo" ? (g.P ? () => g.P : null) : v => (v + g.S) / p * (1 - p) / np;
       // etiqueta só quando a parte do host difere do slider: valor cheio, teto de 55% com 4 jogadores, ou divisão automática
       parte = g.cut === "fixo" ? "host leva o valor cheio" : g.cut === "livre4" ? (E.cut > 55 ? `host ${c4}% (máx. com 4)` : null)
         : g.cut === "livre" ? null : p * 100 !== E.cut ? `cut automático ${p * 100}%` : null;
@@ -558,7 +575,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
       vgl = Math.max(...L.map(o => o.v));
     }
     const ph = x => x / rm * 60;
-    return {g, rep, depois, parte, rm, fm, tt, alvo, vmn, vat, vgl,
+    return {g, rep, depois, parte, rm, fm, tt, alvo, vmn, vat, vgl, pa, np,
       sh: ph(rep), mn: ph(vmn), at: ph(vat), gl: ph(vgl), ph: rep / fm * 60, dh: depois / fm * 60};
   };
   // conclusões do golpe: E.feito["g-" + id]; limite relatado de 2 do mesmo golpe por janela (Cayo 48 min, os outros 60)
@@ -644,6 +661,28 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
       data-rs="${h.id}.${k}" ${seu ? "" : "disabled"} title="voltar ao padrão (${pd} min)" aria-label="Voltar ${esc(rot)} de ${esc(h.n)} ao padrão">↺</button></span>`;
   };
 
+  // bloco do parceiro (só no 2+), no estilo dos valores do host: $/h grande, barra na mesma escala, detalhe embaixo
+  // big = texto do valor; tr = [menor, maior agora, maior do golpe] para a barra (pct); det = detalhe embaixo
+  const blocoPar = (quem, big, tr, pct, det) => {
+    const [a, b, g] = tr || [];
+    return `<div class="pr">
+        <div class="rot"><span>${quem}</span><span class="big">${big}</span></div>
+        ${tr ? `<div class="trilho"><i style="width:${pct(a)}"></i>${b > a ? `<i class="ext" style="width:${pct(b - a)}"></i>` : ""}${g > b
+          ? `<i class="ext esp" style="width:${pct(g - b)}"></i>` : ""}</div>` : ""}
+        <div class="linha">${det}</div>
+      </div>`;
+  };
+  // intervalo no mesmo formato do host: "menor a maior/h · maior do golpe (dourado)"
+  const faixa = (a, b, g, f, suf) => `${b > a ? `${f(a)} a ` : ""}${f(b)}${suf}${g > b ? `<span class="esp"> · ${f(g)}</span>` : ""}`;
+  // o que o parceiro ganha: ritmo sem limite (por replay) ou run completa
+  const parceiro = (x, tipo, pct) => {
+    if (E.modo !== "dupla") return "";
+    const quem = x.np > 1 ? `cada parceiro (${x.np})` : "parceiro";
+    if (!x.pa) return blocoPar(quem, "fixo menor", null, pct, "sem valor na base");
+    if (tipo === "run") { const v = x.pa(x.rep), h = v / x.fm * 60; return blocoPar(quem, `${$(h)}/h`, [h, h, h], pct, `${$(v)} na run`); }
+    const [a, b, g] = [x.vmn, x.vat, x.vgl].map(x.pa), ph = v => v / x.rm * 60;
+    return blocoPar(quem, faixa(ph(a), ph(b), ph(g), $, "/h"), [ph(a), ph(b), ph(g)], pct, `${faixa(a, b, g, $, "")} por replay`);
+  };
   const linha = (h, x, max) => {
     const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + "%";
     const lim = h.ok ? `<p class="lim ok">${esc(h.ok)}</p>` : "";
@@ -661,12 +700,14 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
         <div class="trilho"><i style="width:${pct(x.mn)}"></i>${x.at > x.mn ? `<i class="ext" style="width:${pct(x.at - x.mn)}"></i>` : ""}${x.gl > x.at
           ? `<i class="ext esp" style="width:${pct(x.gl - x.at)}"></i>` : ""}</div>
         <div class="linha">${x.vat > x.vmn ? `${$(x.vmn)} a ${$(x.vat)}` : $(x.vat)} por replay, a cada ${campo(h, x, "rm", "minutos por replay")}</div>
+        ${parceiro(x, "rep", pct)}
       </div>
       <div class="v p">
         <div class="rot"><span>com preparação</span><span class="big">${$(x.ph)}/h</span></div>
         <div class="trilho"><i style="width:${pct(x.ph)}"></i></div>
         <div class="linha">run de ${campo(h, x, "fm", "minutos da run completa")}</div>
         <div class="linha">outras semanas ${$(x.dh)}/h</div>
+        ${parceiro(x, "run", pct)}
       </div>
       ${controleG(h)}
       ${alvos(h, x)}
@@ -680,12 +721,14 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     return `<details class="alvos" data-al="${h.id}"${abertos.has(h.id) ? " open" : ""}>
       <summary>Valor por alvo (${L.length} alvos)</summary>
       <div class="tab"><table>
-        <thead><tr><th>Alvo</th><th class="n">Por replay${E.modo === "dupla" ? " (host)" : ""}</th><th class="n">Sem limite</th><th>Nota</th></tr></thead>
+        <thead><tr><th>Alvo</th><th class="n">Por replay${E.modo === "dupla" ? " (host)" : ""}</th><th class="n">Sem limite</th>${x.pa
+          ? `<th class="n par">${x.np > 1 ? "Cada parceiro" : "Parceiro"}</th>` : ""}<th>Nota</th></tr></thead>
         <tbody>${L.map(({a, v}) => {
           const lim = a[5], tenho = lim && temA(h.id, a[0]), id = `al-${h.id}-${a[0].replace(/\W+/g, "")}`;
           return `<tr class="${v === x.vat ? "pr" : ""}${lim && !tenho ? " esp" : ""}"><td>${esc(a[0])}${lim
             ? ` <label class="tenho" for="${id}"><input type="checkbox" id="${id}" data-alv="${esc(h.id + "|" + a[0])}"${tenho ? " checked" : ""}> obtido</label>` : ""}</td>
-            <td class="n">${$(v)}</td><td class="n"><b>${$(v / x.rm * 60)}/h</b></td><td class="nt">${esc(a[3])}</td></tr>`;
+            <td class="n">${$(v)}</td><td class="n"><b>${$(v / x.rm * 60)}/h</b></td>${x.pa
+            ? `<td class="n par">${$(x.pa(v))}</td>` : ""}<td class="nt">${esc(a[3])}</td></tr>`;
         }).join("")}</tbody>
       </table></div>
       <p>${esc(h.alvos.nota)} Dourado: limitado, só conta se marcado como "obtido".</p>
@@ -745,6 +788,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
         <div class="trilho"><i style="width:${pct(x.mn)}"></i>${x.mx > x.mn ? `<i class="ext" style="width:${pct(x.mx - x.mn)}"></i>` : ""}${x.esp
           ? `<i class="ext esp" style="width:${pct(x.esp - x.mx)}"></i>` : ""}</div>
         <div class="linha">${$(m.pag)}${m.rr ? ` a ${$(m.rr)}` : ""} por vez · ${campo(m, x, "t", "minutos por vez, com a viagem")}</div>
+        ${E.modo === "dupla" && m.par ? blocoPar("parceiro", `${pm(m.par / x.t)}/min`, [m.par / x.t, m.par / x.t, m.par / x.t], pct, `${$(m.par)} por vez`) : ""}
         ${m.custo ? custo(`${$(m.custo[0])} ${m.custo[1]}`) : ""}
         ${x.b > 1 ? `<div class="linha esp">${x.b}x esta semana, até ${ddmm(m.bonus[2])}: ${$(Math.max(m.pag, m.rr || 0) * x.b)} por vez</div>` : ""}
       </div>
