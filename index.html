@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking do GTA Online</title>
+<meta name="claude:search" content="Ranking dos golpes (heists) do GTA Online por dinheiro por hora, do melhor para o pior, em solo ou em grupo (2+). Cada golpe mostra o ganho por hora no replay do finale e na run completa com preparações, em barras na mesma escala, o que precisa comprar, e campos para digitar a duração medida. Em dupla, um controle deslizante define a parte do host. Página escura estilo painel de ranking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e1621; --top: #0c2a24; --card: #152130; --card-2: #111b28; --line: #243346;
+  --ink: #eef2f6; --muted: #97a6b6; --gold: #f0c75e; --laranja: #ff9b3d; --laranja-2: #b8661f; --cash: #5fd38d; --cash-2: #2f7d52; --prep: #6d8096; --warn: #ff7a59; --duo: #c9a8ee;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, "Segoe UI", sans-serif; overflow-x: clip; }
+.wrap { max-width: 1680px; margin: 0 auto; padding-inline: max(2.5vw, 16px); }
+.big, h1, h2 { font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; letter-spacing: .01em; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cash); outline-offset: 2px; }
+
+/* topo: título + controles */
+header { background: var(--top); border-bottom: 1px solid #16463c; padding-block: 18px; }
+header .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
+h1 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.05; margin: 0; }
+#achado { margin: 4px 0 0; color: #c9d6d2; }
+#achado b { color: var(--cash); font-weight: 600; }
+.ctl { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.seg { display: inline-flex; background: #0a1f1a; border: 1px solid #1d5246; border-radius: 12px; padding: 4px; }
+.seg button { border: 0; background: none; min-height: 40px; padding: 0 20px; border-radius: 9px; cursor: pointer; font-weight: 600; color: #c9d6d2; }
+.seg button[aria-pressed="true"] { background: var(--cash-2); color: #fff; }
+.corte { display: flex; visibility: hidden; align-items: center; gap: 12px; }
+body.duo .corte { visibility: visible; }
+.corte label { font-size: 14px; color: #c9d6d2; white-space: nowrap; }
+.corte input[type=range] { width: 220px; accent-color: var(--cash); height: 44px; margin: 0; cursor: pointer; }
+.corte output { font-variant-numeric: tabular-nums; font-size: 14px; color: #c9d6d2; min-width: 11ch; }
+.corte output b { color: var(--cash); font-size: 18px; }
+.passos { display: flex; justify-content: space-between; font-size: 11px; color: #7f9c94; margin-top: -10px; width: 220px; }
+
+/* corpo: lista + coluna lateral */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; padding-block: 20px 48px; }
+@media (max-width: 1150px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.lista { container-type: inline-size; }
+.chave { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.chave i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+ol { list-style: none; margin: 0; padding: 0; counter-reset: pos; display: grid; gap: 10px; }
+li.h { counter-increment: pos; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
+  display: grid; grid-template-columns: 44px minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 22px; align-items: start; }
+li.h::before { content: counter(pos); font-family: Anton, Impact, sans-serif; font-size: 36px; line-height: 1; color: var(--muted); }
+li.h:first-child::before { color: var(--cash); }
+@container (max-width: 860px) {
+  li.h { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr); }
+  li.h::before { font-size: 30px; grid-row: span 2; }
+  .nome { grid-column: 2 / -1; }
+}
+@container (max-width: 520px) {
+  li.h { grid-template-columns: 30px minmax(0, 1fr); padding: 14px; }
+  li.h::before { grid-row: auto; }
+  .v { grid-column: 1 / -1; }
+}
+.nome h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; font-weight: 700; }
+.compra { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.chip { font-size: 13px; padding: 2px 9px; border-radius: 8px; border: 1px solid var(--line); white-space: nowrap; background: none; }
+button.chip { cursor: pointer; min-height: 28px; }
+button.chip:hover { border-color: var(--prep); }
+.chip b { font-weight: 600; color: var(--cash); margin-left: 4px; }
+.chip s { color: var(--muted); margin-left: 6px; }
+.chip.ok { border-color: var(--cash-2); color: var(--cash); background: #173a2b; }
+.chip.ok::before { content: "✓ "; }
+.chip.ok b { color: #8fb9a0; text-decoration: line-through; }
+.chip.zero { color: var(--muted); }
+.chip.bloq { color: #5f6e7e; border-color: #1d2a3a; border-style: dashed; cursor: not-allowed; }
+.chip.bloq b { color: #5f6e7e; }
+.rec-t { color: #ffb894 !important; }
+.custo { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; font-size: 13px; color: #ffb894; }
+.custo span { flex: none; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 6px; background: #3a2418; color: #ffb894; }
+.muted { color: var(--muted); }
+.cont { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 8px; }
+.cont .btn.feito { margin-top: 0; min-height: 30px; padding: 0 12px; }
+.cont .esp { font-weight: 600; }
+.acima-t { color: var(--laranja); font-weight: 600; }
+.ts { font-size: 12px; padding: 1px 8px; border-radius: 6px; background: #0f1925; border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.ts.over { border-color: var(--laranja); color: var(--laranja); }
+@container (max-width: 520px) { .cont { grid-column: 1 / -1; } }
+.barra-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.barra-lista .chave { margin: 0; }
+.chaves { flex: 1 1 320px; min-width: 0; }
+#limpar { flex: none; }
+#limpar { margin-top: 0; min-height: 36px; font-weight: 600; color: var(--ink); border-color: var(--prep); }
+#limpar:hover { border-color: var(--cash); color: var(--cash); }
+#zerar { margin-top: 0; font-weight: 600; background: #0a1f1a; border-color: #1d5246; color: #c9d6d2; }
+#zerar:hover { border-color: var(--warn); color: var(--warn); }
+.tg2 { margin-left: 10px; vertical-align: 2px; font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; min-height: 26px;
+  border-radius: 99px; border: 1px dashed var(--prep); background: none; color: var(--muted); cursor: pointer; }
+.tg2:hover { color: var(--ink); border-color: var(--ink); }
+.tg2.on { border-style: solid; border-color: var(--cash-2); background: #173a2b; color: var(--cash); }
+.tg2:disabled { opacity: .4; cursor: not-allowed; }
+.rotbox { border-color: #1d5246; background: #10261f; }
+.nota-rot { margin-top: 10px !important; font-size: 12px !important; }
+.livre { color: var(--cash); font-weight: 600; }
+.wait { color: #ffb894; font-weight: 600; }
+li.h.fora { opacity: .62; }
+li.h.fora:hover, li.h.fora:focus-within { opacity: 1; }
+.btn.feito { margin-top: 8px; min-height: 36px; background: var(--cash-2); border-color: var(--cash-2); color: #fff; font-weight: 600; }
+.btn.feito:hover { background: #379260; }
+.btn.feito:disabled, .btn.feito:disabled:hover { background: var(--card-2); border-color: var(--line); color: var(--muted); font-weight: 500; opacity: .6; cursor: not-allowed; }
+.btn.feito.des { background: var(--card-2); border-color: var(--line); color: var(--muted); font-weight: 500; }
+.chip.cut { border-color: #4a3a5e; color: var(--duo); }
+.obs { margin: 0; font-size: 13px; color: var(--muted); }
+.lim { margin: 5px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
+.lim::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transform: translateY(-1px); }
+.lim.ok::before { background: var(--cash); }
+.lim.acima::before { background: var(--warn); }
+.lim.acima { color: #ffb19c; }
+
+.v { background: var(--card-2); border-radius: 10px; padding: 10px 12px; }
+.v .rot { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.v .rot > span:first-child { font-size: 13px; color: var(--muted); }
+.v .big { font-size: 26px; line-height: 1.1; }
+.v.s .big { color: var(--cash); }
+.v.p .big { color: #c5d1de; font-size: 22px; }
+.trilho { height: 9px; border-radius: 5px; background: #0b131d; margin: 6px 0; display: flex; overflow: hidden; }
+.trilho i { display: block; height: 100%; }
+.v.s .trilho i:first-child { background: var(--cash); }
+.v.s .trilho i.ext { background: repeating-linear-gradient(90deg, var(--cash-2) 0 4px, transparent 4px 7px); }
+.v.p .trilho i { background: var(--prep); }
+li.h.g5 { grid-template-columns: 40px minmax(0, .85fr) minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, .8fr); gap: 8px 12px; }
+li.h.g5 .v { align-self: stretch; padding: 10px; }
+li.h.g5 .v .big { font-size: 22px; }
+li.h.g5 .v.p .big { font-size: 22px; }
+li.h.g5 .v .rot { display: grid; gap: 0; }
+li.h.g5 .v .rot .big { line-height: 1.15; }
+@container (max-width: 1050px) {
+  li.h.g5 { grid-template-columns: 36px repeat(3, minmax(0, 1fr)); }
+  li.h.g5 .nome { grid-column: 2 / -1; }
+  li.h.g5::before { grid-row: span 2; }
+}
+@container (max-width: 640px) {
+  li.h.g5 { grid-template-columns: 30px minmax(0, 1fr); }
+  li.h.g5::before { grid-row: auto; }
+  li.h.g5 .v { grid-column: 1 / -1; }
+}
+.v.l .big { color: #8fe0ad; font-size: 22px; }
+.v.l .trilho i:first-child { background: #3fa56a; }
+.v.l.over .big { color: var(--laranja); }
+.v.l.over .trilho i:first-child { background: var(--laranja); }
+.v.l.over .trilho i.ext:not(.esp) { background: repeating-linear-gradient(90deg, var(--laranja-2) 0 4px, transparent 4px 7px); }
+li.h.g5 .v.s .big { color: var(--laranja); }
+li.h.g5 .v.s .trilho i:first-child { background: var(--laranja); }
+li.h.g5 .v.s .trilho i.ext:not(.esp) { background: repeating-linear-gradient(90deg, var(--laranja-2) 0 4px, transparent 4px 7px); }
+.v.l { position: relative; }
+.btn.mini { position: absolute; top: 8px; right: 8px; margin: 0; min-height: 24px; padding: 0 9px; font-size: 12px; font-weight: 600; }
+.v.l .trilho i.ext { background: repeating-linear-gradient(90deg, #2a6e47 0 4px, transparent 4px 7px); }
+.esp { color: var(--gold) !important; }
+.big .esp { font-size: .72em; }
+.trilho i.ext.esp { background: repeating-linear-gradient(90deg, var(--gold) 0 4px, transparent 4px 7px); }
+.alvos tr.esp td:first-child { color: var(--gold); }
+.tenho { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 12px; color: var(--gold); cursor: pointer; white-space: nowrap; }
+.tenho input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.v .linha { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.t { width: 64px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: #0b131d; font-size: 16px;
+  text-align: right; font-variant-numeric: tabular-nums; }
+.t:hover { border-color: var(--prep); }
+.t.seu { border-color: var(--cash-2); color: var(--cash); }
+.t.erro { border-color: var(--warn); }
+.tg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rs { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #0b131d; color: var(--muted); cursor: pointer; padding: 0; font-size: 16px; line-height: 1; }
+.rs:hover { color: var(--ink); border-color: var(--prep); }
+.rs:disabled { opacity: .45; cursor: default; }
+.rs:disabled:hover { color: var(--muted); border-color: var(--line); }
+.alvos { grid-column: 2 / -1; border-top: 1px solid var(--line); padding-top: 8px; }
+@container (max-width: 520px) { .alvos { grid-column: 1 / -1; } }
+.alvos summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 28px; display: flex; align-items: center; gap: 6px; }
+.alvos summary { list-style: none; }
+.alvos summary::-webkit-details-marker { display: none; }
+.alvos summary::before { content: "▸"; font-size: 12px; transition: transform .15s; }
+.alvos[open] summary::before { transform: rotate(90deg); }
+.alvos summary:hover { color: var(--ink); }
+.alvos[open] summary { color: var(--ink); }
+.alvos .tab { overflow-x: auto; }
+.alvos table { margin-top: 6px; font-size: 13px; }
+.alvos td.n b { color: var(--cash); font-weight: 600; }
+.alvos tr.pr td { color: var(--ink); background: #182a3c; }
+.alvos tr.pr td:first-child { font-weight: 600; }
+.alvos td.nt { color: var(--muted); }
+.alvos p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* coluna lateral */
+aside { display: grid; gap: 14px; }
+@media (max-width: 1150px) { aside { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.box h2 { font-size: 22px; line-height: 1.1; margin: 0 0 10px; }
+.box p, .box li { color: var(--muted); font-size: 13px; margin: 0; }
+.box p + p { margin-top: 8px; }
+.box b { color: var(--ink); font-weight: 600; }
+.figs { display: grid; gap: 14px; }
+.figs .big { font-size: 30px; line-height: 1; color: var(--cash); display: block; }
+.figs span:not(.big) { font-size: 13px; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box ul { padding-left: 16px; margin: 0; display: grid; gap: 6px; }
+.btn { border: 1px solid var(--line); background: var(--card-2); border-radius: 10px; min-height: 40px; padding: 0 14px; cursor: pointer; margin-top: 12px; }
+.btn:hover { border-color: var(--prep); }
+
+/* abas e conteúdo por aba */
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+.abas { display: inline-flex; gap: 4px; }
+.abas button { border: 0; background: none; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer; font-size: 16px;
+  font-weight: 600; color: #a9c2ba; }
+.abas button:hover { color: var(--ink); background: #0f3b31; }
+.abas button[aria-selected="true"] { color: var(--ink); background: #134a3d; box-shadow: inset 0 -3px 0 var(--cash); }
+body:not([data-tab="golpes"]) .corte { visibility: hidden; }
+body[data-tab="golpes"] .t-missoes, body[data-tab="golpes"] .t-negocios,
+body[data-tab="missoes"] .t-golpes, body[data-tab="missoes"] .t-negocios,
+body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[data-tab="negocios"] .sem-neg { display: none; }
+.lista h2 { font-size: 24px; line-height: 1.1; margin: 18px 0 4px; }
+.lista h2:first-child { margin-top: 0; }
+.lista .sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.neg { color: var(--warn) !important; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; margin-left: 8px; vertical-align: 2px;
+  background: #22344a; color: #b9c8d8; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <div class="topo">
+        <h1 id="titulo">Melhores golpes</h1>
+        <nav class="abas" role="tablist" aria-label="Seções">
+          <button type="button" role="tab" id="a-golpes" data-aba="golpes">Golpes</button>
+          <button type="button" role="tab" id="a-missoes" data-aba="missoes">Missões</button>
+          <button type="button" role="tab" id="a-negocios" data-aba="negocios">Negócios</button>
+        </nav>
+      </div>
+      <p id="achado"></p>
+    </div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Modo">
+        <button type="button" id="m-solo" aria-pressed="true">Solo</button>
+        <button type="button" id="m-dupla" aria-pressed="false">2+</button>
+      </div>
+      <div class="corte">
+        <label for="cut">Parte do host</label>
+        <div>
+          <input type="range" id="cut" min="15" max="85" step="5" value="50">
+          <div class="passos"><span>15%</span><span>50%</span><span>85%</span></div>
+        </div>
+        <output id="cut-out" for="cut"></output>
+      </div>
+      <button type="button" class="btn" id="zerar" title="Apaga tempos, compras marcadas, alvos, conclusões, rotação e negócios ativos">↺ Resetar tudo</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap cols">
+  <main class="lista">
+    <div class="barra-lista">
+    <div class="chaves">
+    <div class="chave t-golpes">
+      <span><i style="background:#3fa56a"></i>limite: 2 replays por janela</span>
+      <span><i style="background:var(--laranja)"></i>sem limite: replays seguidos</span>
+      <span><i style="background:var(--prep)"></i>com preparação: run completa</span>
+    </div>
+    <div class="chave t-missoes">
+      <span><i style="background:var(--cash)"></i>$/min, viagem incluída</span>
+    </div>
+    <div class="chave t-negocios">
+      <span><i style="background:var(--cash)"></i>parado: produção por hora online, menos suprimentos</span>
+      <span>intervalo: upgrades marcados → todos</span>
+    </div>
+    </div>
+    <button type="button" class="btn sem-neg" id="limpar">↺ Voltar todos os tempos ao padrão</button>
+    </div>
+    <div id="lista"></div>
+  </main>
+
+  <aside>
+    <section class="box rotbox">
+      <h2>Rotação</h2>
+      <div class="figs" id="rot"></div>
+    </section>
+
+    <section class="box">
+      <h2>Resumo</h2>
+      <div class="figs" id="figs"></div>
+    </section>
+
+
+    <section class="box t-missoes">
+      <h2>De onde vêm os números</h2>
+      <ul>
+        <li><b>Fonte:</b> modelo do projeto (wiki, guias e estimativas); muitos tempos são estimativa.</li>
+        <li><b>Reset:</b> diário às 00:00 UTC (21h), semanal na quinta às 10:00 UTC (7h), aproximados.</li>
+      </ul>
+    </section>
+
+    <section class="box t-negocios">
+      <h2>De onde vêm os números</h2>
+      <ul>
+        <li><b>Fonte:</b> wiki (Disruption Logistics, The Open Road, Acid Product, Nightclubs).</li>
+        <li><b>Negativo:</b> sem upgrade, o suprimento custa mais do que a venda paga.</li>
+        <li><b>Venda:</b> o que cabe num veículo solo (2+: o dobro).</li>
+        <li><b>Nightclub:</b> 1 técnico de graça, 5 com a compra.</li>
+      </ul>
+    </section>
+
+    <section class="box t-golpes">
+      <h2>De onde vêm os números</h2>
+      <ul>
+        <li><b>Pagamentos:</b> pós-TU 1.73, Hard, com o bônus semanal (volta em todo replay com o NoSave, testado no KnoWay).</li>
+        <li><b>2+:</b> conta do host, que paga o setup. Slider de 15% a 85%, de 5 em 5; nos de 4 jogadores o host fica com no máximo 55%.</li>
+        <li><b>Clássicos de 4:</b> completar com aleatórios; tempos estimados, NoSave não testado.</li>
+        <li><b>Casino:</b> sem os ~20% dos NPCs e do Lester.</li>
+        <li><b>Run completa:</b> tempo dos guias (jogador experiente).</li>
+        <li><b>Limite:</b> u/miknsha (r/gtaglitches, out/2026), palpite sem prova. Passar dele, segundo relatos, zera o
+          pagamento ou reseta o setup, sem ban.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<script>
+{
+  // solo: r = replay (e 1ª run da semana), d = run nas outras semanas, rr = com o melhor alvo; já líquidos
+  // dupla: T/Td/TT = take total antes da divisão, S = setup pago pelo host, cut: "livre" (slider), "fixo" (host leva tudo) ou fração
+  // rm/fm = minutos por replay / por run completa (padrão); src = de onde vem o padrão
+  const H = [
+    {id: "cayo", n: "Cayo Perico", c: [["Kosatka", 2.2e6]], custo: 100000, lim: [5.125e6, "$4,1M a cada 48 min"],
+     solo: {r: 979165, rr: 1227888, d: 735000, rm: 12, fm: 60, src: {rm: "relato de uso"},
+       obs: "Replay mantém o alvo. Solo não abre o ouro."},
+     dupla: {T: 1472645, TT: 1721368, Td: 1228480, S: 100000, cut: "livre", rm: 15, fm: 50,
+       obs: "Estimativa: 2 mochilas de ouro."},
+     // [alvo, líquido solo, take da dupla (antes da divisão), nota, (não usado), limitado (só conta se marcado como "obtido")]
+     // solo = $347.800 (secundários, cofre e elite, menos setup) + 88% do primário; dupla = 88% de (primário + ~$956k de ouro e cofre)
+     alvos: {nota: "Primário no Hard, sem as taxas de 12%. Chance: 1ª run da semana / repetições.",
+       lista: [
+         ["Sinsimito Tequila ($440k)", 735000, 1228480, "0% na 1ª / 80% nas repetições"],
+         ["Ruby Necklace ($616k)", 889880, 1383360, "40% / 10%"],
+         ["Bearer Bonds ($677,6k)", 944088, 1437568, "40% / 8%"],
+         ["Pink Diamond ($1M)", 1227888, 1721368, "20% / 2%"],
+         ["Panther Statue ($2,09M)", 2187000, 2680480, "só em evento", 0, 1],
+       ]}},
+    {id: "oscar", n: "Oscar Guzman Flies Again", c: [["McKenzie Hangar", 1.475e6, 1]], lim: [1.6e6, "$1,6–2M/h"],
+     solo: {r: 1125000, d: 750000, rm: 15, fm: 60, obs: "The Titan Job."},
+     dupla: {T: 1125000, Td: 750000, S: 0, cut: "fixo", rm: 15, fm: 60, obs: "Parceiro ganha um fixo menor."}},
+    {id: "dre", n: "The Contract: Dr. Dre", c: [["Agency", 2.01e6]], lim: [2e6, "$2M/h"],
+     solo: {r: 1099800, d: 900000, rm: 15, fm: 60, obs: "Sem versão Hard."},
+     dupla: {T: 1099800, Td: 900000, S: 0, cut: "fixo", rm: 15, fm: 60, obs: "Parceiro ganha bem menos."}},
+    {id: "casino", n: "Diamond Casino (Gold)", c: [["Arcade", 1.235e6]], custo: 25000, lim: [6e6, "~$6M/h"], solo: null,
+     dupla: {T: 2961790, TT: 3769550, Td: 1592360, S: 25000, cut: "livre", rm: 20, fm: 75,
+       obs: "Finale exige 2 jogadores."},
+     alvos: {nota: "Take no Hard com o bônus, sem os ~20% dos NPCs.",
+       lista: [
+         ["Cash ($3,03M com bônus)", null, 2423282, ""],
+         ["Artwork ($3,37M)", null, 2692536, ""],
+         ["Gold ($3,7M)", null, 2961790, "a run completa usa este"],
+         ["Diamonds ($4,71M)", null, 3769550, "só em evento", 0, 1],
+       ]}},
+    {id: "kortz", n: "Kortz Center", c: [["Mansion", 11.5e6], ["Art Studio", 4.7e6]], custo: 100000, lim: [5e6, "$5M/h (3º replay em 1 h não pagou)"],
+     solo: {r: 1454800, rr: 2232500, d: 449950, rm: 20, fm: 90,
+       obs: "Bônus semanal: alvo ×4. Limpar o flag de wipeout."},
+     dupla: {T: 1769800, TT: 2547500, Td: 764950, S: 100000, cut: 0.5, rm: 20, fm: 90,
+       obs: "Estimativa: dobro de secundários."},
+     // solo = primário com bônus + ~$215k de secundários − $100k de setup; dupla = primário com bônus + ~$430k
+     alvos: {nota: "Primário no Hard com o bônus (×4). Alvos da semana sem valor na base.",
+       lista: [
+         ["Menor alvo ($1,34M com bônus)", 1454800, 1769800, "a run completa usa este"],
+         ["Outcome of Endeavour ($1,61M)", 1721000, 2036000, ""],
+         ["La Dernière Débauche ($2,12M)", 2232500, 2547500, "só na 1ª run da história; com o NoSave o finale fica com ele", 0, 1],
+       ]}},
+    {id: "knoway", n: "KnoWay Out", c: [], ok: "Testado: 3 replays em 40 min, pagos",
+     solo: {r: 683550, d: 367500, rm: 10, fm: 45, src: {rm: "teste: 3 replays em ~40 min; elite em < 10 min nos guias"},
+       obs: "Replay testado: pagou $684k."},
+     dupla: {T: 683550, Td: 367500, S: 0, cut: "fixo", rm: 10, fm: 45, obs: "Parceiro ganha um fixo menor."}},
+    {id: "cluckin", n: "Cluckin' Bell Farm Raid", c: [], lim: [1.5e6, "$1,5M/h"],
+     solo: {r: 600000, d: 400000, rm: 15, fm: 50, obs: "Sem versão Hard."},
+     dupla: {T: 600000, Td: 400000, S: 0, cut: "fixo", rm: 15, fm: 50, obs: "Parceiro ganha $50k fixo."}},
+    {id: "dd3", n: "Doomsday Ato III", c: [["Facility", 1.25e6]], custo: 25000, solo: null,
+     dupla: {T: 2474550, Td: 2025000, S: 25000, cut: "livre", rm: 30, fm: 150, obs: "A Facility libera os 3 atos."}},
+    // Doomsday: valores corrigidos em 16/07/2026 (base: normal $877.500 / $1.282.500 / $1.620.000), Hard ×1,25, 1ª da semana ×1,222
+    {id: "dd2", n: "Doomsday Ato II", c: [["Facility", 1.25e6]], custo: 25000, solo: null,
+     dupla: {T: 1959019, Td: 1603125, S: 25000, cut: "livre", rm: 25, fm: 120, obs: "The Bogdan Problem."}},
+    {id: "dd1", n: "Doomsday Ato I", c: [["Facility", 1.25e6]], custo: 25000, solo: null,
+     dupla: {T: 1340381, Td: 1096875, S: 25000, cut: "livre", rm: 20, fm: 90, obs: "The Data Breaches."}},
+    {id: "fleeca", n: "Fleeca", c: [["Apartamento high-end", 2e5]], custo: 11500, solo: null,
+     dupla: {T: 375375, Td: 250250, S: 11500, cut: "livre", rm: 10, fm: 35, obs: "Exige 2 jogadores."}},
+    // clássicos de 4 jogadores (completar com aleatórios): take total no Hard; tempos são estimativa
+    {id: "pacific", n: "Pacific Standard", c: [["Apartamento high-end", 2e5]], custo: 25000, solo: null,
+     dupla: {T: 2812500, Td: 1875000, S: 25000, cut: "livre4", rm: 20, fm: 105, obs: "4 jogadores. Dano no finale reduz o take."}},
+    {id: "humane", n: "Humane Labs Raid", c: [["Apartamento high-end", 2e5]], custo: 25000, solo: null,
+     dupla: {T: 1771875, Td: 1181250, S: 25000, cut: "livre4", rm: 15, fm: 120, obs: "4 jogadores."}},
+    {id: "seriesa", n: "Series A Funding", c: [["Apartamento high-end", 2e5]], custo: 25000, solo: null,
+     dupla: {T: 1325625, Td: 883750, S: 25000, cut: "livre4", rm: 15, fm: 120, obs: "4 jogadores."}},
+    {id: "prison", n: "Prison Break", c: [["Apartamento high-end", 2e5]], custo: 25000, solo: null,
+     dupla: {T: 1312500, Td: 875000, S: 25000, cut: "livre4", rm: 20, fm: 120, obs: "4 jogadores."}},
+  ];
+
+  // compras: [nome, preço, preço cheio riscado (opcional), motivo]; o nome é a chave de "adquirido" (o mesmo nome em abas diferentes marca junto)
+  // HSW: a 1ª conversão sai grátis pela missão do Hao (o preço cheio varia por carro, então não aparece)
+  const DONO = new Set();  // compras que já começam marcadas: nenhuma (a página não parte do perfil de ninguém)
+  const P = {
+    agency: ["Agency", 2.01e6], kosatka: ["Kosatka", 2.2e6], bunker: ["Bunker", 1.165e6], autoshop: ["Auto Shop", 1.67e6],
+    salvage: ["Salvage Yard", 1.62e6], tow: ["Tow Truck (Salvage Yard)", 650000], wallsafe: ["Wall Safe (Salvage Yard)", 750000],
+    garment: ["Garment Factory", 2.35e6], avenger: ["Avenger + Ops Terminal", 3.45e6], acid: ["Acid Lab", 750000],
+    bail: ["Bail Office", 1.65e6], carwash: ["Car Wash", 1e6], office: ["Office (CEO)", 1e6], whp: ["Warehouse pequeno", 250000],
+    nightclub: ["Nightclub", 1.08e6], terrorbyte: ["Terrorbyte", 1.375e6], casino: ["Membership do Casino", 500],
+    rc: ["RC Bandito", 1.59e6], hsw: ["Upgrade HSW", null, null, "grátis: a missão de introdução do Hao dá 1 conversão"], arcade: ["Arcade", 1.235e6], club: ["Clubhouse", 200000],
+  };
+
+  // missões: pag = líquido por vez, t = minutos com a viagem, cd = cooldown, lim = [n, "dia"|"semana"], rr = melhor variante,
+  // bonus = [multiplicador, início, fim] da Newswire (data/manual/bonus_semana_atual.yaml)
+  // valores do modelo do projeto (data/plano/modelo.yaml)
+  const MS = [
+    {id: "security", n: "Security Contracts", c: [P.agency], pag: 50000, t: 16, cd: 5, obs: "Também enche o cofre da Agency."},
+    {id: "payphone", n: "Payphone Hits", c: [P.agency], pag: 45000, rr: 85000, t: 11, cd: 10, obs: "$85k com o bônus de método."},
+    {id: "fib", n: "The FIB Files", c: [P.garment], pag: 150000, t: 33, cd: 5, bonus: [2, "2026-12-03", "2026-12-09"], obs: ""},
+    {id: "tow", n: "Tow Truck Services", c: [P.salvage, P.tow], pag: 35000, t: 10, cd: 2, obs: ""},
+    {id: "autoshop", n: "Auto Shop Robbery Contracts", c: [P.autoshop], pag: 162000, t: 52, cd: 60, obs: ""},
+    {id: "export", n: "Export Mixed Goods", c: [P.office, P.whp], pag: 50000, t: 18, cd: 48, obs: ""},
+    {id: "shorttrips", n: "Short Trips", c: [P.agency], pag: 50000, rr: 62500, t: 19, cd: 0, duo: 1, obs: "Só em grupo. $62,5k no Hard."},
+    {id: "ammu", n: "Ammu-Nation Contract", c: [P.bunker], pag: 50000, t: 4, cd: 48, obs: "Excedente do Bunker."},
+    {id: "fooligan", n: "Fooligan Jobs", c: [P.acid], pag: 50000, t: 20, cd: 48, obs: ""},
+    {id: "dispatch", n: "Dispatch Work", c: [P.bail], pag: 25000, t: 10, cd: 1, obs: ""},
+    {id: "client", n: "Client Jobs", c: [P.nightclub, P.terrorbyte], pag: 32500, t: 14, cd: 5, obs: ""},
+    {id: "laundering", n: "Money Laundering", c: [P.carwash], pag: 35000, t: 20, cd: 5, bonus: [3, "2026-12-03", "2026-12-09"], obs: ""},
+    {id: "special", n: "Special Cargo", c: [P.office, P.whp], custo: [18000, "em caixas por vez"], pag: 27000, rr: 42000, t: 21, cd: 5,
+     obs: "Venda amortizada. Intervalo: armazém pequeno → grande."},
+    {id: "lsa", n: "LSA Operations", c: [P.avenger], pag: 57500, t: 33, cd: 20, bonus: [2, "2026-12-10", "2026-12-16"], obs: ""},
+    {id: "madrazo", n: "Madrazo Hits", c: [], pag: 20000, rr: 30000, t: 13, cd: 5, obs: "$30k com a arma preferida."},
+    // diárias e semanais
+    {id: "hswtt", n: "HSW Time Trials", c: [P.hsw], pag: 250000, t: 8, lim: [1, "semana"], obs: "Qualquer carro com HSW."},
+    {id: "tt", n: "Time Trials", c: [], pag: 101000, t: 8, lim: [1, "semana"], obs: ""},
+    {id: "salvagerob", n: "Salvage Yard Robberies", c: [P.salvage], pag: 276400, t: 33, lim: [3, "semana"], obs: ""},
+    {id: "bounties", n: "Most Wanted Bounties", c: [P.bail], pag: 185000, t: 20, lim: [1, "dia"], obs: ""},
+    {id: "rctt", n: "RC Bandito Time Trials", c: [P.rc], pag: 51000, t: 7, lim: [1, "dia"], obs: ""},
+    {id: "stash", n: "Stash Houses", c: [], pag: 30000, t: 10, lim: [1, "dia"], obs: ""},
+    {id: "photo", n: "Photography Challenge", c: [], pag: 100000, t: 35, lim: [1, "dia"], obs: "Shoot Animals."},
+    {id: "buried", n: "Buried Stashes", c: [P.kosatka], pag: 50000, t: 21, lim: [1, "dia"], obs: "Em Cayo Perico."},
+    {id: "lucky", n: "Lucky Wheel", c: [P.casino], pag: 7000, t: 3, lim: [1, "dia"], obs: "Média do prêmio em dinheiro."},
+    {id: "hidden", n: "Hidden Caches", c: [], pag: 100000, t: 43, lim: [1, "dia"], obs: ""},
+    {id: "shipwreck", n: "Shipwrecks", c: [], pag: 25000, t: 11, lim: [1, "dia"], obs: ""},
+    {id: "lstags", n: "LS Tags", c: [], pag: 100000, t: 45, lim: [1, "dia"], obs: ""},
+    {id: "exotic", n: "Exotic Exports", c: [P.autoshop], pag: 300000, t: 135, lim: [1, "dia"], obs: "Lista diária de 10 carros."},
+    {id: "treasure", n: "Treasure Chests", c: [P.kosatka], pag: 50000, t: 25, lim: [1, "dia"], obs: "Em Cayo Perico."},
+    {id: "smoke", n: "Smoke on the Water", c: [], pag: 100000, t: 55, lim: [1, "dia"], obs: ""},
+    {id: "gscache", n: "G's Cache", c: [], pag: 18625, t: 14, lim: [1, "dia"], obs: ""},
+    {id: "daily", n: "Daily Objectives", c: [], pag: 30000, t: 25, lim: [1, "dia"], obs: ""},
+    {id: "skydive", n: "Junk Energy Skydives", c: [], pag: 50000, rr: 150000, t: 50, lim: [1, "dia"], bonus: [4, "2026-12-10", "2026-12-16"],
+     obs: "10 saltos. $150k com os bônus de completar e de ouro em todos."},
+  ];
+
+  // negócios de produção: var[chave] = {un: min por unidade, v: valor da unidade, s: suprimento por unidade};
+  // chave "" sem upgrade, "e" equipment, "s" staff, "es" os dois; vc = unidades por venda; v = min por venda
+  const up = (n, e, s) => [[`Equipment (${n})`, e], [`Staff (${n})`, s]];
+  const NG = [
+    {id: "bunker", n: "Bunker", tipo: "prod", c: [P.bunker], up: up("Bunker", 1.155e6, 598500), cap: 100, vc: {solo: 25, dupla: 50}, v: 12,
+     var: {"": {un: 10, v: 7500, s: 7500}, s: {un: 8.5, v: 9000, s: 7500}, e: {un: 8.5, v: 9000, s: 3750}, es: {un: 7, v: 10500, s: 3750}},
+     obs: "Venda em LS (+50%)."},
+    {id: "acid", n: "Acid Lab", tipo: "prod", c: [P.acid], up: [["Equipment (Acid Lab)", 250000]], cap: 160, vc: {solo: 160, dupla: 160}, v: 7, boost: {"": 1.133, e: 0.75},
+     var: {"": {un: 2.25, v: 1559, s: 1200}, e: {un: 1.5, v: 2200, s: 600}},
+     obs: "Vende tudo numa entrega."},
+    {id: "cocaine", n: "Cocaine Lockup", tipo: "prod", c: [P.club, ["Cocaine Lockup", 975000]], up: up("Cocaine", 880000, 390000), cap: 10, vc: {solo: 3, dupla: 6}, v: 22,
+     var: {"": {un: 50, v: 40500, s: 37500}, s: {un: 45, v: 43500, s: 37500}, e: {un: 40, v: 46500, s: 18750}, es: {un: 30, v: 52500, s: 18750}}, obs: ""},
+    {id: "meth", n: "Meth Lab", tipo: "prod", c: [P.club, ["Meth Lab", 910000]], up: up("Meth", 1.1e6, 331500), cap: 20, vc: {solo: 5, dupla: 10}, v: 22,
+     var: {"": {un: 30, v: 17212, s: 18750}, s: {un: 27, v: 18500, s: 18750}, e: {un: 24, v: 19762, s: 9375}, es: {un: 18, v: 22312, s: 9375}}, obs: ""},
+    {id: "cash", n: "Counterfeit Cash", tipo: "prod", c: [P.club, ["Counterfeit Cash", 845000]], up: up("Cash", 990000, 273000), cap: 40, vc: {solo: 10, dupla: 20}, v: 22,
+     var: {"": {un: 12, v: 7087, s: 7500}, s: {un: 11, v: 7600, s: 7500}, e: {un: 10, v: 8137, s: 3750}, es: {un: 8, v: 9187, s: 3750}}, obs: ""},
+    {id: "weed", n: "Weed Farm", tipo: "prod", c: [P.club, ["Weed Farm", 715000]], up: up("Weed", 990000, 273000), cap: 80, vc: {solo: 20, dupla: 40}, v: 22,
+     var: {"": {un: 6, v: 3037, s: 3000}, s: {un: 5.5, v: 3300, s: 3000}, e: {un: 5, v: 3487, s: 1500}, es: {un: 4, v: 3937, s: 1500}}, obs: ""},
+    {id: "docs", n: "Document Forgery", tipo: "prod", c: [P.club, ["Document Forgery", 650000]], up: up("Documents", 550000, 195000), cap: 60, vc: {solo: 15, dupla: 30}, v: 22,
+     var: {"": {un: 5, v: 2025, s: 3000}, s: {un: 4.5, v: 2200, s: 3000}, e: {un: 4, v: 2325, s: 1500}, es: {un: 3, v: 2625, s: 1500}}, obs: ""},
+    // mercadoria da Nightclub: cada técnico acumula de um negócio marcado (taxa por hora com Equipment, wiki; sem ele, metade)
+    // Carga vem do armazém de Special Cargo ou do Hangar de Air Freight (o McKenzie não conta)
+    {id: "ncbens", n: "Nightclub: mercadorias", tipo: "nc", c: [P.nightclub], up: [["Técnicos 2–5 (Nightclub)", 878000], ["Equipment (Nightclub)", 1425000]], v: 18, lote: 800000,
+     alim: [[["Cocaine Lockup"], 13500, "Cocaína"], [["Meth Lab"], 11475, "Meth"], [["Counterfeit Cash"], 9450, "Dinheiro"],
+            [["Warehouse pequeno"], 8571, "Carga"], [["Bunker"], 7500, "Armas"],
+            [["Weed Farm"], 6075, "Maconha"], [["Document Forgery"], 5400, "Documentos"]],
+     obs: ""},
+    // cofres: taxa por hora e capacidade
+    {id: "ncsafe", n: "Nightclub: cofre", tipo: "cofre", c: [P.nightclub], up: [["Staff (Nightclub)", 475000]], taxa: 62500, cap: 250000, v: 2,
+     obs: "Popularidade no máximo.", manut: "~5 min/h de Promote Club (2,5 c/ Staff)"},
+    {id: "agsafe", n: "Agency: cofre", tipo: "cofre", c: [P.agency], up: [], taxa: 25000, cap: 250000, v: 1,
+     obs: "Máximo, com 200 contratos feitos."},
+    {id: "salvsafe", n: "Salvage Yard: cofre", tipo: "cofre", c: [P.salvage, P.wallsafe], up: [], taxa: 30000, cap: 250000, v: 1, obs: "Reputação alta ($24k por dia de jogo)."},
+    {id: "arcsafe", n: "Arcade: cofre", tipo: "cofre", c: [P.arcade], up: [], taxa: 6250, cap: 100000, v: 1, obs: "Com todos os fliperamas."},
+    {id: "garsafe", n: "Garment Factory: cofre", tipo: "cofre", c: [P.garment], up: [], taxa: 2187.5, cap: 100000, v: 1, obs: ""},
+    {id: "cwsafe", n: "Car Wash: cofre", tipo: "cofre", c: [P.carwash], up: [], taxa: 937.5, cap: 100000, v: 1, obs: ""},
+  ];
+
+  const MODO = {solo: "solo", dupla: "2+"};
+  const CHAVE = "gta-golpes-v1";
+  const PADRAO = () => ({aba: "golpes", modo: "solo", cut: 50, tempos: {}, tem: {}});
+  let E = PADRAO();
+  try { Object.assign(E, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch {}
+  // tudo o que o usuário mexe fica no localStorage deste navegador; os timers guardam horários absolutos, então
+  // continuam contando com a página fechada. VER e abertos (estado de tela) vão junto.
+  const salvar = () => { try { E.ver = [...VER]; E.abertos = [...abertos]; localStorage.setItem(CHAVE, JSON.stringify(E)); } catch {} };
+
+  const fmt = (v, d) => v.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
+  const $ = v => {
+    const a = Math.abs(v), s = v < 0 ? "−$" : "$";
+    return a >= 1e6 ? s + fmt(a / 1e6, a >= 1e7 ? 1 : 2).replace(/,?0+$/, "") + "M" : a < 1e3 ? s + fmt(Math.round(a), 0) : s + fmt(Math.round(a / 1e3), 0) + "k";
+  };
+  const horas = h => !isFinite(h) || h <= 0 ? "—" : h < 1 ? `${Math.round(h * 60)} min` : `${fmt(h, h < 10 ? 1 : 0)} h`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const minutos = s => {  // "12", "12,5", "12:30"
+    s = String(s || "").trim().replace(",", ".");
+    const m = s.match(/^(\d+):([0-5]?\d)$/);
+    const v = m ? +m[1] + m[2] / 60 : /^\d+(\.\d+)?$/.test(s) ? +s : NaN;
+    return v > 0 ? v : NaN;
+  };
+
+  // valores do golpe no modo atual: replay, melhor alvo, run nas outras semanas, minutos
+  const calc = h => {
+    const g = h[E.modo];
+    if (!g) return null;
+    let rep, best, depois, parte = null, p = 1;
+    if (E.modo === "solo") { rep = g.r; best = g.rr; depois = g.d; }
+    else {
+      const c4 = Math.min(E.cut, 55);
+      p = g.cut === "livre" ? E.cut / 100 : g.cut === "livre4" ? c4 / 100 : g.cut === "fixo" ? 1 : g.cut;
+      // etiqueta só quando a parte do host difere do slider: valor cheio, teto de 55% com 4 jogadores, ou divisão automática
+      parte = g.cut === "fixo" ? "host leva o valor cheio" : g.cut === "livre4" ? (E.cut > 55 ? `host ${c4}% (máx. com 4)` : null)
+        : g.cut === "livre" ? null : p * 100 !== E.cut ? `cut automático ${p * 100}%` : null;
+      rep = g.T * p - g.S; best = g.TT && g.TT * p - g.S; depois = g.Td * p - g.S;
+    }
+    // valor por replay de um alvo da lista [nome, solo, take dupla, nota, principal]
+    const alvo = a => E.modo === "solo" ? a[1] : a[2] == null ? null : a[2] * p - g.S;
+    const tt = tempos(h.id);
+    const rm = minutos(tt.rm) || g.rm, fm = minutos(tt.fm) || g.fm;
+    // intervalo por replay: menor alvo, maior possível agora (limitado só se marcado como "obtido"), maior do golpe
+    let vmn = rep, vat = rep, vgl = rep;
+    if (h.alvos) {
+      const L = h.alvos.lista.map(a => ({a, v: alvo(a)})).filter(o => o.v != null);
+      vmn = Math.min(...L.map(o => o.v));
+      vat = Math.max(...L.filter(o => !o.a[5] || temA(h.id, o.a[0])).map(o => o.v));
+      vgl = Math.max(...L.map(o => o.v));
+    }
+    const ph = x => x / rm * 60;
+    return {g, rep, depois, parte, rm, fm, tt, alvo, vmn, vat, vgl,
+      sh: ph(rep), mn: ph(vmn), at: ph(vat), gl: ph(vgl), ph: rep / fm * 60, dh: depois / fm * 60};
+  };
+  // conclusões do golpe: E.feito["g-" + id]; limite relatado de 2 do mesmo golpe por janela (Cayo 48 min, os outros 60)
+  const LIM_N = 2, JANELA = {cayo: 48};
+  const esperaG = h => {
+    const jan = (JANELA[h.id] || 60) * 60000, agora = Date.now();
+    const dentro = ((E.feito || {})["g-" + h.id] || []).filter(t => t > agora - jan).sort((a, b) => a - b);
+    return {n: dentro.length, jan: jan / 60000, livre: dentro.length < LIM_N, sai: dentro.length ? dentro[0] + jan : 0, dentro, janMs: jan};
+  };
+  // caixa do limite: piso = $/h seguindo o limite relatado (LIM_N replays por janela, cada um no tempo digitado);
+  // valor principal = ritmo atual: igual ao piso dentro do limite; acima dele, o ritmo sem limite (VER mostra o piso)
+  const VER = new Set(E.ver || []);
+  const seguindo = (h, x, pct, extra = "") => {
+    const jan = JANELA[h.id] || 60, fl = Math.min(1 / x.rm, LIM_N / jan) * 60, trava = x.rm * LIM_N < jan;
+    const acima = esperaG(h).n > LIM_N, ver = acima && VER.has(h.id), fa = acima && !ver ? 60 / x.rm : fl;
+    const v = k => x[k] * fa, mn = v("vmn"), at = v("vat"), gl = v("vgl"), piso = x.vat * fl;
+    const rot = !acima ? "limite" : ver ? "se seguisse o limite" : "acima do limite";
+    const regra = trava ? `${LIM_N} a cada ${jan} min` : "não trava neste ritmo";
+    return `<div class="v l${acima && !ver ? " over" : ""}">
+        <div class="rot"><span>${rot}</span><span class="big">${at > mn ? `${$(mn)} a ` : ""}${$(at)}/h${gl > at ? `<span class="esp"> · ${$(gl)}</span>` : ""}</span></div>
+        <div class="trilho"><i style="width:${pct(mn)}"></i>${at > mn ? `<i class="ext" style="width:${pct(at - mn)}"></i>` : ""}${gl > at ? `<i class="ext esp" style="width:${pct(gl - at)}"></i>` : ""}</div>
+        <div class="linha">${acima && !ver ? `piso do limite: ${$(piso)}/h · ` : ""}${regra}${acima
+          ? `<button type="button" class="btn mini" data-verlim="${h.id}">${ver ? "ver ritmo atual" : "ver limite"}</button>` : ""}</div>
+        ${extra}
+      </div>`;
+  };
+  const hm = t => new Date(t).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  const controleG = h => {
+    const e = esperaG(h), agora = Date.now();
+    const cls = e.n < LIM_N ? "livre" : e.n === LIM_N ? "esp" : "acima-t";
+    const txt = e.n < LIM_N ? "" : e.n === LIM_N ? " · no limite" : " · acima do limite";
+    // cada conclusão sai da janela no seu próprio horário (hora da conclusão + janela)
+    const ts = e.dentro.map((t, i) => `<span class="ts${i >= LIM_N ? " over" : ""}" title="concluído às ${hm(t)}">${hm(t)} · sai em ${falta(t + e.janMs - agora)}</span>`).join("");
+    return `<div class="cont"><span class="${cls}">${e.n} de ${LIM_N}${txt}</span>${ts}
+      <button type="button" class="btn feito" data-feito="g-${h.id}">Concluir</button>${e.n
+      ? `<button type="button" class="btn feito des" data-desfaz="g-${h.id}">Desfazer</button>` : ""}</div>`;
+  };
+  const temA = (id, nome) => !!(E.alvo || {})[`${id}|${nome}`];
+
+  // compra que depende de outra: só conta (e só dá para marcar) se a outra estiver marcada
+  const REQ = {
+    "Tow Truck (Salvage Yard)": ["Salvage Yard"], "Wall Safe (Salvage Yard)": ["Salvage Yard"], "Warehouse pequeno": ["Office (CEO)"],
+    "Terrorbyte": ["Nightclub"], "Art Studio": ["Mansion"],
+    "Cocaine Lockup": ["Clubhouse"], "Meth Lab": ["Clubhouse"], "Counterfeit Cash": ["Clubhouse"], "Weed Farm": ["Clubhouse"], "Document Forgery": ["Clubhouse"],
+  };
+  for (const n of NG) for (const u of n.up) REQ[u[0]] = [n.c[n.c.length - 1][0]];  // upgrade → o próprio negócio
+  // propriedade adquirida: o que foi marcado (senão o padrão DONO, do estado.yaml) e com as dependências marcadas
+  const marcado = n => E.tem[n] != null ? E.tem[n] : DONO.has(n);
+  const falta1 = n => (REQ[n] || []).filter(r => !temN(r));
+  const temN = n => marcado(n) && !falta1(n).length;
+  const tem = c => temN(c[0]);
+  // preço cheio riscado (c[2]) ao lado do preço que vale (c[1]); sem preço (null), só o nome
+  const preco = c => `${c[2] ? `<s title="${esc(c[3] || "")}">${$(c[2])}</s>` : ""}${c[1] == null ? "" : `<b>${$(c[1])}</b>`}`;
+  const chip = c => {
+    const f = falta1(c[0]);
+    if (f.length) return `<button type="button" class="chip bloq" disabled title="Precisa de ${esc(f.join(" e "))} primeiro">${esc(c[0])}${preco(c)}</button>`;
+    return `<button type="button" class="chip${tem(c) ? " ok" : ""}" data-p="${esc(c[0])}" aria-pressed="${tem(c)}"
+      title="${tem(c) ? "marcado como adquirido; clique para desmarcar" : "clique para marcar como adquirido"}${c[3] ? " · " + esc(c[3]) : ""}">${esc(c[0])}${preco(c)}</button>`;
+  };
+  // gasto que se repete (suprimento, setup por run): texto e valor
+  const custo = txt => `<div class="custo" title="gasto que se repete; já descontado do valor acima"><span>custo</span>${esc(txt)}</div>`;
+  // base: o que precisa para fazer (entra no "falta"); extra: upgrades opcionais
+  const compras = (base, extra = []) => {
+    if (!base.length && !extra.length) return `<span class="chip zero">nada a comprar</span>`;
+    const chips = base.map(chip);
+    const falta = base.filter(c => !tem(c));
+    if (falta.length > 1 || (falta.length && falta.length < base.length))
+      chips.push(`<span class="chip">falta<b>${$(falta.reduce((s, c) => s + (c[1] || 0), 0))}</b></span>`);
+    return chips.concat(extra.map(chip)).join("");
+  };
+  const tempos = id => (E.tempos[id] || {})[E.modo] || {};
+  // o objeto que guarda o tempo padrão de cada id (golpe no modo atual, missão ou negócio)
+  const dono = id => { const h = H.find(h => h.id === id); return h ? h[E.modo] : MS.find(m => m.id === id) || NG.find(n => n.id === id); };
+
+  const campo = (h, x, k, rot) => {
+    const bruto = x.tt[k], seu = bruto != null && bruto !== "", ok = !seu || minutos(bruto) > 0;
+    const padrao = x.g[k], fonte = (x.g.src || {})[k] || ({fm: "guias", rm: "estimativa"})[k] || "modelo do projeto, estimativa";
+    const val = seu ? bruto : String(padrao).replace(".", ",");
+    const pd = String(padrao).replace(".", ",");
+    return `<span class="tg"><input class="t${seu ? (ok ? " seu" : " erro") : ""}" id="t-${h.id}-${E.modo}-${k}" data-k="${h.id}.${k}" value="${esc(val)}"
+      inputmode="decimal" autocomplete="off" aria-label="${esc(rot)} de ${esc(h.n)}, em minutos"
+      title="${seu ? `tempo medido; padrão ${pd} min (${esc(fonte)})` : `padrão: ${esc(fonte)}`}"> min<button type="button" class="rs"
+      data-rs="${h.id}.${k}" ${seu ? "" : "disabled"} title="voltar ao padrão (${pd} min)" aria-label="Voltar ${esc(rot)} de ${esc(h.n)} ao padrão">↺</button></span>`;
+  };
+
+  const linha = (h, x, max) => {
+    const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + "%";
+    const lim = h.ok ? `<p class="lim ok">${esc(h.ok)}</p>` : "";
+    return `<li class="h g5${esperaG(h).n > LIM_N ? " acima" : ""}">
+      <div class="nome">
+        <h3>${esc(h.n)}${h.solo ? "" : `<span class="tag" title="exige ${h.dupla.cut === "livre4" ? "4" : "2 ou mais"} jogadores">${h.dupla.cut === "livre4" ? "4" : "2+"}</span>`}${botaoRot(h.id)}</h3>
+        <div class="compra">${compras(h.c)}${x.parte ? `<span class="chip cut">${esc(x.parte)}</span>` : ""}</div>
+        <p class="obs">${esc(x.g.obs || "")}</p>
+        ${lim}
+      </div>
+      ${seguindo(h, x, pct, h.custo ? custo(`${$(h.custo)} de setup por run`) : "")}
+      <div class="v s">
+        <div class="rot"><span>sem limite</span><span class="big">${x.at > x.mn ? `${$(x.mn)} a ` : ""}${$(x.at)}/h${x.gl > x.at
+          ? `<span class="esp" title="maior do golpe, com alvo limitado não marcado"> · ${$(x.gl)}</span>` : ""}</span></div>
+        <div class="trilho"><i style="width:${pct(x.mn)}"></i>${x.at > x.mn ? `<i class="ext" style="width:${pct(x.at - x.mn)}"></i>` : ""}${x.gl > x.at
+          ? `<i class="ext esp" style="width:${pct(x.gl - x.at)}"></i>` : ""}</div>
+        <div class="linha">${x.vat > x.vmn ? `${$(x.vmn)} a ${$(x.vat)}` : $(x.vat)} por replay, a cada ${campo(h, x, "rm", "minutos por replay")}</div>
+      </div>
+      <div class="v p">
+        <div class="rot"><span>com preparação</span><span class="big">${$(x.ph)}/h</span></div>
+        <div class="trilho"><i style="width:${pct(x.ph)}"></i></div>
+        <div class="linha">run de ${campo(h, x, "fm", "minutos da run completa")}</div>
+        <div class="linha">outras semanas ${$(x.dh)}/h</div>
+      </div>
+      ${controleG(h)}
+      ${alvos(h, x)}
+    </li>`;
+  };
+
+  const abertos = new Set(E.abertos || []);  // extensões de alvo abertas, para sobreviver ao re-render e à volta
+  const alvos = (h, x) => {
+    if (!h.alvos) return "";
+    const L = h.alvos.lista.map(a => ({a, v: x.alvo(a)})).filter(o => o.v != null);
+    return `<details class="alvos" data-al="${h.id}"${abertos.has(h.id) ? " open" : ""}>
+      <summary>Valor por alvo (${L.length} alvos)</summary>
+      <div class="tab"><table>
+        <thead><tr><th>Alvo</th><th class="n">Por replay${E.modo === "dupla" ? " (host)" : ""}</th><th class="n">Sem limite</th><th>Nota</th></tr></thead>
+        <tbody>${L.map(({a, v}) => {
+          const lim = a[5], tenho = lim && temA(h.id, a[0]), id = `al-${h.id}-${a[0].replace(/\W+/g, "")}`;
+          return `<tr class="${v === x.vat ? "pr" : ""}${lim && !tenho ? " esp" : ""}"><td>${esc(a[0])}${lim
+            ? ` <label class="tenho" for="${id}"><input type="checkbox" id="${id}" data-alv="${esc(h.id + "|" + a[0])}"${tenho ? " checked" : ""}> obtido</label>` : ""}</td>
+            <td class="n">${$(v)}</td><td class="n"><b>${$(v / x.rm * 60)}/h</b></td><td class="nt">${esc(a[3])}</td></tr>`;
+        }).join("")}</tbody>
+      </table></div>
+      <p>${esc(h.alvos.nota)} Dourado: limitado, só conta se marcado como "obtido".</p>
+    </details>`;
+  };
+
+  // --- missões ---
+  // $ por minuto, para as missões
+  const pm = v => { const a = Math.abs(v); return (v < 0 ? "−$" : "$") + (a >= 1e3 ? fmt(a / 1e3, a < 1e4 ? 1 : 0) + "k" : fmt(Math.round(a), 0)); };
+  // cooldown: E.feito[id] = horários (ms) em que foi marcado "Concluir". Reset diário 00:00 UTC e semanal quinta 10:00 UTC (aprox.)
+  const H1 = 3600000, DIA = 24 * H1;
+  const resetDia = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  const resetSem = t => { const d = new Date(t); let r = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (d.getUTCDay() - 4 + 7) % 7, 10); return r > t ? r - 7 * DIA : r; };
+  const espera = m => {
+    const agora = Date.now(), F = ((E.feito || {})[m.id] || []);
+    if (m.lim) {
+      const ini = m.lim[1] === "dia" ? resetDia(agora) : resetSem(agora), fim = ini + (m.lim[1] === "dia" ? DIA : 7 * DIA);
+      const n = F.filter(t => t >= ini).length;
+      return {n, livre: n < m.lim[0], ate: fim};
+    }
+    const ult = F.length ? Math.max(...F) : 0, ate = ult + (m.cd || 0) * 60000;
+    return {n: 0, livre: !ult || agora >= ate, ate};
+  };
+  const falta = ms => {
+    const min = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(min / 60);
+    return min < 60 ? `${min} min` : h < 24 ? `${h} h${min % 60 ? " " + (min % 60) + " min" : ""}` : `${Math.floor(h / 24)} d${h % 24 ? " " + (h % 24) + " h" : ""}`;
+  };
+  const calcM = m => {
+    if (E.modo === "solo" && m.duo) return null;
+    // bônus semanal (limitado): vale se hoje está dentro das datas; entra no ranking porque dá para fazer agora
+    const b = m.bonus && HOJE >= m.bonus[1] && HOJE <= m.bonus[2] ? m.bonus[0] : 1;
+    const tt = tempos(m.id), t = minutos(tt.t) || m.t;
+    const x = {g: m, tt, t, mn: m.pag / t, mx: (m.rr || m.pag) / t, b, e: espera(m)};
+    x.esp = b > 1 ? x.mx * b : 0; x.rank = x.mx * b;
+    return x;
+  };
+  const d0 = new Date(), HOJE = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`;
+  const ddmm = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+  const linhaM = (m, x, max) => {
+    const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + "%";
+    const cd = m.lim ? `${m.lim[0]}x por ${m.lim[1]}` : m.cd > 1 ? `${m.cd} min` : "sem cooldown";
+    const quando = m.lim ? (m.lim[1] === "dia" ? "no reset diário" : "no reset de quinta") : "";
+    const st = x.e.livre
+      ? `<span class="livre">disponível agora</span>${m.lim && m.lim[0] > 1 ? ` · ${x.e.n} de ${m.lim[0]} feitas` : ""}`
+      : `<span class="wait">volta em ${falta(x.e.ate - Date.now())}</span>${quando ? " " + quando : ""}`;
+    const bt = x.e.livre
+      ? `<button type="button" class="btn feito" data-feito="${m.id}">Concluir</button>`
+      : `<button type="button" class="btn feito des" data-desfaz="${m.id}">Desfazer</button>`;
+    return `<li class="h${x.e.livre ? "" : " fora"}">
+      <div class="nome">
+        <h3>${esc(m.n)}${m.duo ? `<span class="tag">2+</span>` : ""}${m.lim ? "" : botaoRot(m.id)}</h3>
+        <div class="compra">${compras(m.c)}</div>
+        <p class="obs">${esc(m.obs || "")}</p>
+      </div>
+      <div class="v s">
+        <div class="rot"><span>por minuto</span><span class="big">${pm(x.mn)}${x.mx > x.mn ? ` a ${pm(x.mx)}` : ""}/min${x.esp ? `<span class="esp"> · ${pm(x.esp)}</span>` : ""}</span></div>
+        <div class="trilho"><i style="width:${pct(x.mn)}"></i>${x.mx > x.mn ? `<i class="ext" style="width:${pct(x.mx - x.mn)}"></i>` : ""}${x.esp
+          ? `<i class="ext esp" style="width:${pct(x.esp - x.mx)}"></i>` : ""}</div>
+        <div class="linha">${$(m.pag)}${m.rr ? ` a ${$(m.rr)}` : ""} por vez · ${campo(m, x, "t", "minutos por vez, com a viagem")}</div>
+        ${m.custo ? custo(`${$(m.custo[0])} ${m.custo[1]}`) : ""}
+        ${x.b > 1 ? `<div class="linha esp">${x.b}x esta semana, até ${ddmm(m.bonus[2])}: ${$(Math.max(m.pag, m.rr || 0) * x.b)} por vez</div>` : ""}
+      </div>
+      <div class="v p">
+        <div class="rot"><span>cooldown</span><span class="big">${cd}</span></div>
+        <div class="linha">${st}</div>
+        ${bt}
+      </div>
+    </li>`;
+  };
+
+  // --- negócios ---
+  const calcN = n => {
+    let sh, bh = 0, venda, h, extra = "", esp = 0, sup = null;
+    if (n.tipo === "prod") {
+      const chave = (n.up[0] && temN(n.up[0][0]) ? "e" : "") + (n.up[1] && temN(n.up[1][0]) ? "s" : "");
+      const f = v => { const u = 60 / v.un, q = Math.min(n.cap, n.vc[E.modo]); return {h: u * (v.v - v.s), venda: q * (v.v - v.s), horas: q / u}; };
+      const vv = n.var[chave] || n.var[""], cur = f(vv), full = f(n.var.es || n.var.e);
+      sh = cur.h; bh = full.h > cur.h ? full.h : 0; venda = cur.venda; h = cur.horas;
+      // suprimento: barra cheia $75k (Bunker e MC) ou $60k (Acid Lab, wiki); dura (barra / custo por unidade) unidades
+      const barra = n.id === "acid" ? 60000 : 75000;
+      sup = {barra, dura: barra / vv.s * vv.un / 60, porH: 60 / vv.un * vv.s};
+      // boost diário (limitado, 1x por dia): só aparece em dourado, não entra no ranking
+      if (n.boost) esp = 60 / (n.boost[chave] || n.boost[""]) * (vv.v - vv.s);
+    } else if (n.tipo === "nc") {
+      const tec = temN(n.up[0][0]) ? 5 : 1, eq = temN(n.up[1][0]) ? 1 : 0.5;
+      const meus = n.alim.filter(a => a[0].some(temN)).sort((a, b) => b[1] - a[1]).slice(0, tec);
+      sh = meus.reduce((s, a) => s + a[1], 0) * eq;
+      const full = n.alim.map(a => a[1]).sort((a, b) => b - a).slice(0, 5).reduce((s, v) => s + v, 0);
+      bh = full > sh ? full : 0; venda = n.lote; h = n.lote / sh;
+      extra = meus.length ? `${tec} técnico${tec > 1 ? "s" : ""}: ${meus.map(a => a[2]).join(", ")}.${eq < 1 ? " Sem Equipment: metade." : ""}` : "Nenhum negócio marcado alimenta.";
+    } else { sh = n.taxa; venda = n.cap; h = n.cap / n.taxa; }
+    // timer: desde o último "Reabastecer" (dura o suprimento), "Coletar" (até o cofre encher) ou "Vender" (até o próximo lote)
+    const ult = ((E.feito || {})[n.id] || []).slice(-1)[0] || 0, dura = (n.tipo === "prod" ? sup.dura : h) * H1;
+    const resta = ult && isFinite(dura) ? ult + dura - Date.now() : null;
+    // produzindo: negócio de produção sem suprimento (timer vencido) não rende
+    const produz = !(n.tipo === "prod" && resta != null && resta <= 0);
+    return {g: n, sh, bh, venda, h, extra, esp, sup, resta, produz};
+  };
+  // "ativo?": negócio marcado e rodando; conta no total passivo
+  const ativo = n => !!(E.ativo || {})[n.id] && n.c.every(tem);
+  const botaoAtivo = n => n.c.every(tem)
+    ? `<button type="button" class="tg2${ativo(n) ? " on" : ""}" data-ativo="${n.id}" aria-pressed="${ativo(n)}" title="conta no total passivo">${ativo(n) ? "✓ ativo" : "ativo?"}</button>`
+    : `<button type="button" class="tg2" disabled title="marque a compra primeiro">ativo?</button>`;
+  const naRot = id => !!(E.rot || {})[id];
+  const botaoRot = id => `<button type="button" class="tg2${naRot(id) ? " on" : ""}" data-rot="${id}" aria-pressed="${naRot(id)}" title="soma na rotação">${naRot(id) ? "✓ na rotação" : "rotação?"}</button>`;
+  const linhaN = (n, x, max) => {
+    const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + "%";
+    const cofre = n.tipo === "cofre";
+    return `<li class="h">
+      <div class="nome">
+        <h3>${esc(n.n)}${botaoAtivo(n)}</h3>
+        <div class="compra">${compras(n.c, n.up)}</div>
+        <p class="obs">${esc([n.obs, x.extra].filter(Boolean).join(" "))}</p>
+      </div>
+      <div class="v s">
+        <div class="rot"><span>parado</span><span class="big${x.sh < 0 ? " neg" : ""}">${$(x.sh)}/h${x.bh ? ` a ${$(x.bh)}` : ""}${x.esp
+          ? `<span class="esp" title="durante o boost diário"> · ${$(x.esp)}</span>` : ""}</span></div>
+        <div class="trilho"><i style="width:${pct(x.sh)}"></i>${x.bh ? `<i class="ext" style="width:${pct(x.bh - Math.max(0, x.sh))}"></i>` : ""}${x.esp
+          ? `<i class="ext esp" style="width:${pct(x.esp - Math.max(x.sh, x.bh))}"></i>` : ""}</div>
+        ${x.esp ? `<div class="linha esp">boost diário (80 un.)</div>` : ""}
+        <div class="linha">${x.sh <= 0 ? (n.tipo === "nc" ? "marque um negócio que alimente a Nightclub" : "sem upgrade, o suprimento custa mais do que a venda paga")
+          : cofre ? `cofre de ${$(n.cap)}, cheio em ${horas(x.h)}` : `${n.tipo === "nc" ? "lote" : "venda"} de ${$(x.venda)} a cada ${horas(x.h)}`}</div>
+        ${x.sup ? custo(`suprimento ${$(x.sup.barra)} a cada ${horas(x.sup.dura)} (~${$(x.sup.porH)}/h)`) : ""}${n.manut ? custo(n.manut) : ""}
+      </div>
+      <div class="v p">${timerN(n, x)}</div>
+    </li>`;
+  };
+  const timerN = (n, x) => {
+    const T = {prod: ["suprimento", "Reabastecer", "acaba em", "sem suprimento: produção parada"],
+               cofre: ["cofre", "Coletar", "cheio em", "cheio: hora de coletar"],
+               nc: ["mercadoria", "Vender", "lote pronto em", "lote pronto: hora de vender"]}[n.tipo];
+    const dur = n.tipo === "prod" ? x.sup.dura : x.h;
+    // só com a compra marcada e o negócio ativo (e, na Nightclub, com negócio que alimente) há o que reabastecer/coletar/vender
+    const nao = !n.c.every(tem) ? "marque a compra primeiro" : !ativo(n) ? 'marque "ativo?" primeiro'
+      : n.tipo === "nc" && x.sh <= 0 ? "nenhum negócio marcado alimenta" : "";
+    if (nao) return `<div class="rot"><span>${T[0]}</span><span class="big">—</span></div>
+      <div class="linha"><span class="muted">${esc(nao)}</span></div>
+      <button type="button" class="btn feito" disabled title="${esc(nao)}">${T[1]}</button>`;
+    const st = x.resta == null ?`<span class="muted">marque quando ${n.tipo === "prod" ? "reabastecer" : n.tipo === "cofre" ? "coletar" : "vender"}</span>`
+      : x.resta > 0 ? `<span class="livre">${T[2]} ${falta(x.resta)}</span>` : `<span class="wait">${T[3]}</span>`;
+    return `<div class="rot"><span>${T[0]}</span><span class="big">${isFinite(dur) && dur > 0 ? horas(dur) : "—"}</span></div>
+      <div class="linha">${st}</div>
+      ${x.resta > 0 ? `<button type="button" class="btn feito des" data-desfaz="${n.id}">Desfazer</button>`
+        : `<button type="button" class="btn feito" data-feito="${n.id}">${T[1]}</button>`}`;
+  };
+
+  // rotação: golpes (replay, maior valor atual) e missões marcados, feitos em sequência; passivo dos negócios ativos
+  const totais = () => {
+    const G = H.filter(h => naRot(h.id)).map(h => calc(h)).filter(Boolean);
+    const M = MS.filter(m => naRot(m.id) && !m.lim).map(m => ({m, x: calcM(m)})).filter(o => o.x);
+    const N = NG.filter(ativo).map(n => ({n, x: calcN(n)}));
+    const vg = G.reduce((s, x) => s + x.vat, 0), tg = G.reduce((s, x) => s + x.rm, 0);
+    const vm = M.reduce((s, o) => s + o.m.pag * o.x.b, 0), tm = M.reduce((s, o) => s + o.x.t, 0);
+    const cd = Math.max(0, ...M.map(o => o.m.cd || 0));
+    const P = N.reduce((s, o) => s + (o.x.produz && o.x.sh > 0 ? o.x.sh : 0), 0), parados = N.filter(o => !o.x.produz).map(o => o.n.n);
+    const T = Math.max(tg + tm, cd);
+    return {G, M, N, vg, tg, vm, tm, cd, P, parados, T, tudo: (T ? (vg + vm) / T * 60 : 0) + P};
+  };
+  function renderRot() {
+    const t = totais(), min = v => `${Math.round(v)} min`;
+    const volta = t.T > t.tg + t.tm ? ` (o cooldown de ${t.cd} min define a volta)` : "";
+    const aba = {
+      golpes: t.G.length ? [`${$(t.vg / t.tg * 60)}/h`, `só golpes: ${$(t.vg)} em ${min(t.tg)} (${t.G.length})`] : ["—", 'golpes: marque "rotação?" nos cartões'],
+      missoes: t.M.length ? [`${$(t.vm / Math.max(t.tm, t.cd) * 60)}/h`, `só missões: ${$(t.vm)} em ${min(Math.max(t.tm, t.cd))} (${t.M.length})${t.cd > t.tm ? `; cooldown de ${t.cd} min` : ""}`]
+        : ["—", 'missões: marque "rotação?" nos cartões'],
+      negocios: [`${$(t.P)}/h`, t.N.length ? `passivo ${t.N.length > 1 ? `dos ${t.N.length} ativos` : "do único ativo"}${t.parados.length ? `; sem suprimento: ${esc(t.parados.join(", "))}` : ""}` : 'negócios: marque "ativo?" nos que estão rodando'],
+    }[E.aba];
+    document.getElementById("rot").innerHTML = figs([
+      [`${$(t.tudo)}/h`, `total: ${t.G.length + t.M.length ? `rotação de ${min(t.T)}${volta}` : "sem rotação"} + passivo de ${$(t.P)}/h`],
+      aba,
+    ]);
+  }
+
+  const lista = document.getElementById("lista");
+  const TIT = {golpes: "Melhores golpes", missoes: "Melhores missões", negocios: "Melhores negócios"};
+  const figs = L => L.filter(Boolean).map(([a, b]) => `<div><span class="big">${a}</span><span>${b}</span></div>`).join("");
+  function renderM() {
+    const R = MS.map(m => ({m, x: calcM(m)})).filter(o => o.x).sort((a, b) => b.x.rank - a.x.rank);
+    const max = Math.max(...R.map(o => o.x.rank));
+    lista.innerHTML = `<ol>${R.map(o => linhaM(o.m, o.x, max)).join("")}</ol>`;
+    const pode = o => o.m.c.every(tem);
+    const agora = R.filter(o => pode(o) && o.x.e.livre);
+    const dia = R.filter(o => o.m.lim && o.m.lim[1] === "dia" && pode(o)), sem = R.filter(o => o.m.lim && o.m.lim[1] === "semana" && pode(o));
+    const soma = (L, k) => L.reduce((s, o) => s + (k === "t" ? o.x.t * o.m.lim[0] : o.m.pag * o.m.lim[0] * o.x.b), 0);
+    const top = R[0], topA = agora[0];
+    document.getElementById("achado").innerHTML = `${esc(top.m.n)} paga mais por minuto: <b>${pm(top.x.rank)}/min</b> · ${R.length} missões`;
+    document.getElementById("figs").innerHTML = figs([
+      [`${pm(top.x.rank)}/min`, `${esc(top.m.n)}, a que mais paga por minuto`],
+      topA && [`${pm(topA.x.rank)}/min`, `${esc(topA.m.n)}: a melhor disponível agora (compra marcada, fora do cooldown)`],
+      [`${agora.length} agora`, `disponíveis das ${R.filter(pode).length} com compra marcada`],
+      [$(soma(dia)), `por dia nas ${dia.length} diárias com compra marcada (~${Math.round(soma(dia, "t"))} min)`],
+      [$(soma(sem)), `por semana nas ${sem.length} semanais com compra marcada (~${Math.round(soma(sem, "t"))} min)`],
+    ]);
+  }
+  function renderN() {
+    const R = NG.map(n => ({n, x: calcN(n)})).sort((a, b) => Math.max(b.x.sh, b.x.bh) - Math.max(a.x.sh, a.x.bh));
+    const max = Math.max(...R.map(o => Math.max(o.x.sh, o.x.bh, o.x.esp)));
+    lista.innerHTML = `<ol>${R.map(o => linhaN(o.n, o.x, max)).join("")}</ol>`;
+    const t = totais(), topo = Math.max(R[0].x.sh, R[0].x.bh);
+    const alerta = R.filter(o => ativo(o.n) && o.x.resta != null && o.x.resta <= 0).map(o => o.n.n);
+    document.getElementById("achado").innerHTML = `${esc(R[0].n.n)} rende mais parado: <b>${$(topo)}/h</b>${R[0].x.bh ? " com todos os upgrades" : ""} · ativos: ${$(t.P)}/h`;
+    document.getElementById("figs").innerHTML = figs([
+      [`${$(topo)}/h`, `${esc(R[0].n.n)}, o que mais rende parado${R[0].x.bh ? " (com todos os upgrades)" : ""}`],
+      [`${$(t.P * 4)}`, "em 4 h de jogo com os negócios ativos (sem contar o tempo das vendas)"],
+      alerta.length && [`${alerta.length} pedindo ação`, esc(alerta.join(", "))],
+    ]);
+  }
+
+  // trocar o innerHTML tira o campo focado da página, e o navegador dispara o "change" dele no meio da troca;
+  // `pintando` impede que esse change salve o valor digitado e refaça a lista dentro da própria troca
+  let pintando = false;
+  // refaz a página no instante em que o próximo timer (cooldown de missão ou de negócio) vence
+  let alarme = null;
+  const digitando = () => document.activeElement && document.activeElement.matches && document.activeElement.matches("input.t");
+  const sePuder = () => { if (digitando()) { clearTimeout(alarme); alarme = setTimeout(sePuder, 5000); } else render(); };
+  const agendar = () => {
+    const agora = Date.now();
+    const prox = Math.min(...MS.map(m => { const e = espera(m); return e.livre ? Infinity : e.ate; }),
+      ...NG.map(n => { const x = calcN(n); return x.resta > 0 ? agora + x.resta : Infinity; }),
+      ...H.flatMap(h => { const e = esperaG(h); return e.dentro.map(t => t + e.janMs); }));
+    clearTimeout(alarme);
+    if (isFinite(prox) && prox - agora < 2 ** 31 - 1) alarme = setTimeout(sePuder, prox - agora + 300);
+  };
+  function render() {
+    if (pintando) return;
+    pintando = true;
+    try {
+      const a = document.activeElement, foco = a && a.dataset ? (a.dataset.k ? `[data-k="${a.dataset.k}"]` : a.dataset.p ? `[data-p="${a.dataset.p}"]` : null) : null;
+      document.body.dataset.tab = E.aba;
+      document.getElementById("titulo").textContent = TIT[E.aba];
+      for (const b of document.querySelectorAll(".abas button")) b.setAttribute("aria-selected", b.dataset.aba === E.aba);
+      document.body.classList.toggle("duo", E.modo === "dupla");
+      document.getElementById("m-solo").setAttribute("aria-pressed", E.modo === "solo");
+      document.getElementById("m-dupla").setAttribute("aria-pressed", E.modo === "dupla");
+      ({golpes: renderG, missoes: renderM, negocios: renderN})[E.aba]();
+      renderRot();
+      agendar();
+      if (foco) { const el = lista.querySelector(foco); if (el) el.focus(); }
+    } finally { pintando = false; }
+  }
+  function renderG() {
+    document.getElementById("cut").value = E.cut;
+    document.getElementById("cut-out").innerHTML = `<b>${E.cut}%</b> · parceiro ${100 - E.cut}%`;
+
+    const R = H.map(h => ({h, x: calc(h)})).filter(o => o.x).sort((a, b) => b.x.at - a.x.at);
+    const max = Math.max(...R.map(o => o.x.gl));
+    lista.innerHTML = `<ol>${R.map(o => linha(o.h, o.x, max)).join("")}</ol>`;
+
+    const top = R[0];
+    document.getElementById("achado").innerHTML =
+      `${esc(top.h.n)} lidera em ${MODO[E.modo]}: <b>${$(top.x.at)}/h</b> em replay · ${R.length} golpes`;
+    const razoes = R.slice(0, 6).map(o => o.x.sh / o.x.ph);
+    const rz = [Math.min(...razoes), Math.max(...razoes)].map(v => fmt(v, 1).replace(",0", ""));
+    const prontos = R.filter(o => o.h.c.every(tem)).map(o => o.h.n);
+    const comprar = R.slice(0, 5).filter(o => o.h.c.some(c => !tem(c)))
+      .map(o => { const f = o.h.c.filter(c => !tem(c)); return {n: o.h.n, p: f.reduce((s, c) => s + c[1], 0), it: f.map(c => c[0]).join(" + ")}; })
+      .sort((a, b) => a.p - b.p)[0];
+    document.getElementById("figs").innerHTML = [
+      [`${$(top.x.at)}/h`, `${esc(top.h.n)}, o melhor em ${MODO[E.modo]}, em replay`],
+      [rz[0] === rz[1] ? `${rz[0]}x` : `${rz[0]} a ${rz[1]}x`, "mais por hora no replay do que fazendo as preps (6 primeiros)"],
+      comprar && [$(comprar.p), `${esc(comprar.it)}: a compra mais barata entre os 5 primeiros (${esc(comprar.n)})`],
+      [`${prontos.length} prontos`, prontos.length ? `sem comprar nada: ${esc(prontos.join(", "))}` : "todos precisam de compra"],
+    ].filter(Boolean).map(([a, b]) => `<div><span class="big">${a}</span><span>${b}</span></div>`).join("");
+  }
+
+  lista.addEventListener("change", ev => {
+    const k = ev.target.dataset.k;
+    if (!k || pintando) return;
+    const [id, campo] = k.split(".");
+    const t = E.tempos[id] = E.tempos[id] || {};
+    const m = t[E.modo] = t[E.modo] || {};
+    const v = ev.target.value.trim(), padrao = dono(id)[campo];
+    if (!v || minutos(v) === padrao) delete m[campo]; else m[campo] = v;
+    salvar(); render();
+  });
+  lista.addEventListener("toggle", ev => {
+    const id = ev.target.dataset && ev.target.dataset.al;
+    if (!id || pintando) return;
+    ev.target.open ? abertos.add(id) : abertos.delete(id);
+    salvar();
+  }, true);
+  // o ↺ não tira o foco do campo: sem isso, o "change" do campo refaz a lista no meio do clique e o clique se perde
+  lista.addEventListener("input", ev => {  // digitou: o ↺ já fica clicável
+    const b = ev.target.dataset.k && ev.target.parentElement.querySelector(".rs");
+    if (b) b.disabled = false;
+  });
+  lista.addEventListener("mousedown", ev => { if (ev.target.closest("[data-rs]")) ev.preventDefault(); });
+  lista.addEventListener("click", ev => {
+    const p = ev.target.closest("[data-p]"), rs = ev.target.closest("[data-rs]"), al = ev.target.closest("[data-alv]");
+    const fe = ev.target.closest("[data-feito]"), de = ev.target.closest("[data-desfaz]");
+    const ro = ev.target.closest("[data-rot]"), at = ev.target.closest("[data-ativo]"), vl = ev.target.closest("[data-verlim]");
+    if (vl) {
+      const id = vl.dataset.verlim; VER.has(id) ? VER.delete(id) : VER.add(id);
+    } else if (ro || at) {
+      const k = ro ? "rot" : "ativo", id = (ro || at).dataset[k], S = E[k] = E[k] || {};
+      if (S[id]) delete S[id]; else S[id] = true;
+    } else if (fe || de) {
+      E.feito = E.feito || {};
+      const id = (fe || de).dataset.feito || (fe || de).dataset.desfaz, F = E.feito[id] = E.feito[id] || [];
+      if (fe) F.push(Date.now()); else F.pop();
+      E.feito[id] = F.slice(-10);
+    } else if (p) {
+      const n = p.dataset.p, novo = !marcado(n);
+      if (novo === DONO.has(n)) delete E.tem[n]; else E.tem[n] = novo;
+    } else if (al) {
+      E.alvo = E.alvo || {};
+      if (al.checked) E.alvo[al.dataset.alv] = true; else delete E.alvo[al.dataset.alv];
+    } else if (rs) {
+      const [id, k] = rs.dataset.rs.split(".");
+      delete ((E.tempos[id] || {})[E.modo] || {})[k];
+    } else return;
+    salvar(); render();
+  });
+  for (const b of document.querySelectorAll(".abas button"))
+    b.addEventListener("click", () => { E.aba = b.dataset.aba; salvar(); render(); });
+  for (const m of ["solo", "dupla"])
+    document.getElementById("m-" + m).addEventListener("click", () => { E.modo = m; salvar(); render(); });
+  document.getElementById("cut").addEventListener("input", ev => { E.cut = +ev.target.value; salvar(); render(); });
+  document.getElementById("limpar").addEventListener("click", () => {
+    if (!confirm("Apagar todos os tempos digitados (solo e 2+)?")) return;
+    E.tempos = {}; salvar(); render();
+  });
+  // volta tudo ao estado inicial (fica só na aba atual)
+  document.getElementById("zerar").addEventListener("click", () => {
+    if (!confirm("Resetar tudo? Apaga tempos, compras marcadas, alvos obtidos, conclusões, rotação, negócios ativos, modo e parte do host.")) return;
+    E = Object.assign(PADRAO(), {aba: E.aba}); VER.clear(); abertos.clear();
+    salvar(); render();
+  });
+  render();
+  // contagem dos timers: refaz a página a cada 30 s (menos enquanto um tempo está sendo digitado)
+  const relogio = setInterval(() => { if (!document.hidden && !digitando()) render(); }, 30000);
+  // voltou para a aba (o navegador segura os timers em segundo plano): atualiza na hora
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !digitando()) render(); });
+  // página aberta em outra aba: o que mudar lá aparece aqui
+  window.addEventListener("storage", ev => {
+    if (ev.key !== CHAVE) return;
+    try { E = Object.assign(PADRAO(), JSON.parse(ev.newValue) || {}); } catch { return; }
+    VER.clear(); for (const id of E.ver || []) VER.add(id);
+    abertos.clear(); for (const id of E.abertos || []) abertos.add(id);
+    if (!digitando()) render();
+  });
+}
+</script>
+</body>
+</html>
