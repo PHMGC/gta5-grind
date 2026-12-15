@@ -341,7 +341,8 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     <section class="box t-golpes">
       <h2>De onde vêm os números</h2>
       <ul>
-        <li><b>Pagamentos:</b> pós-TU 1.73, Hard, com o bônus semanal (volta em todo replay com o NoSave, testado no KnoWay).</li>
+        <li><b>Pagamentos:</b> pós-TU 1.73, Hard, com o bônus semanal (volta em todo replay com o NoSave, testado no KnoWay).
+          O botão "bônus" de cada golpe tira o bônus da conta.</li>
         <li><b>2+:</b> conta do host, que paga o setup. Slider de 15% a 85%, de 5 em 5; nos de 4 jogadores o host fica com no máximo 55%.</li>
         <li><b>Clássicos de 4:</b> completar com aleatórios; tempos estimados, NoSave não testado.</li>
         <li><b>Casino:</b> sem os ~20% dos NPCs e do Lester.</li>
@@ -364,7 +365,8 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
        obs: "Replay mantém o alvo. Solo não abre o ouro."},
      dupla: {T: 1472645, TT: 1721368, Td: 1228480, S: 100000, cut: "livre", rm: 15, fm: 50,
        obs: "Estimativa: 2 mochilas de ouro."},
-     // [alvo, líquido solo, take da dupla (antes da divisão), nota, (não usado), limitado (só conta se marcado como "obtido")]
+     // [alvo, líquido solo, take da dupla (antes da divisão), nota, (não usado), limitado (só conta se marcado como "obtido"),
+     //  [solo, take] sem o bônus semanal (só nos golpes com bônus)]
      // solo = $347.800 (secundários, cofre e elite, menos setup) + 88% do primário; dupla = 88% de (primário + ~$956k de ouro e cofre)
      alvos: {nota: "Primário no Hard, sem as taxas de 12%. Chance: 1ª run da semana / repetições.",
        lista: [
@@ -383,12 +385,13 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     {id: "casino", n: "Diamond Casino (Gold)", c: [["Arcade", 1.235e6]], custo: 25000, lim: [6e6, "~$6M/h"], solo: null,
      dupla: {T: 2961790, TT: 3769550, Td: 1592360, S: 25000, cut: "livre", rm: 20, fm: 75,
        obs: "Finale exige 2 jogadores."},
+     // [6] = [solo, take] sem o bônus semanal: take do Hard (Cash $1.628.550, Artwork $1.809.500, Gold $1.990.450, Diamonds $2.533.300) × 0,8
      alvos: {nota: "Take no Hard com o bônus, sem os ~20% dos NPCs.",
        lista: [
-         ["Cash ($3,03M com bônus)", null, 2423282, ""],
-         ["Artwork ($3,37M)", null, 2692536, ""],
-         ["Gold ($3,7M)", null, 2961790, "a run completa usa este"],
-         ["Diamonds ($4,71M)", null, 3769550, "só em evento", 0, 1],
+         ["Cash ($3,03M com bônus)", null, 2423282, "", 0, 0, [null, 1302840]],
+         ["Artwork ($3,37M)", null, 2692536, "", 0, 0, [null, 1447600]],
+         ["Gold ($3,7M)", null, 2961790, "a run completa usa este", 0, 0, [null, 1592360]],
+         ["Diamonds ($4,71M)", null, 3769550, "só em evento", 0, 1, [null, 2026640]],
        ]}},
     {id: "kortz", n: "Kortz Center", c: [["Mansion", 11.5e6], ["Art Studio", 4.7e6]], custo: 100000, lim: [5e6, "$5M/h (3º replay em 1 h não pagou)"],
      solo: {r: 1454800, rr: 2232500, d: 449950, rm: 20, fm: 90,
@@ -396,11 +399,12 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
      dupla: {T: 1769800, TT: 2547500, Td: 764950, S: 100000, cut: 0.5, rm: 20, fm: 90,
        obs: "Estimativa: dobro de secundários."},
      // solo = primário com bônus + ~$215k de secundários − $100k de setup; dupla = primário com bônus + ~$430k
+     // [6] = sem o bônus semanal: primário do Hard ($334.950 / $401.500 / $529.375, tabela pós-1.73) + o mesmo resto
      alvos: {nota: "Primário no Hard com o bônus (×4). Alvos da semana sem valor na base.",
        lista: [
-         ["Menor alvo ($1,34M com bônus)", 1454800, 1769800, "a run completa usa este"],
-         ["Outcome of Endeavour ($1,61M)", 1721000, 2036000, ""],
-         ["La Dernière Débauche ($2,12M)", 2232500, 2547500, "só na 1ª run da história; com o NoSave o finale fica com ele", 0, 1],
+         ["Menor alvo ($1,34M com bônus)", 1454800, 1769800, "a run completa usa este", 0, 0, [449950, 764950]],
+         ["Outcome of Endeavour ($1,61M)", 1721000, 2036000, "", 0, 0, [516500, 831500]],
+         ["La Dernière Débauche ($2,12M)", 2232500, 2547500, "só na 1ª run da história; com o NoSave o finale fica com ele", 0, 1, [644375, 959375]],
        ]}},
     {id: "knoway", n: "KnoWay Out", c: [], ok: "Testado: 3 replays em 40 min, pagos",
      solo: {r: 683550, d: 367500, rm: 10, fm: 45, src: {rm: "teste: 3 replays em ~40 min; elite em < 10 min nos guias"},
@@ -428,6 +432,11 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     {id: "prison", n: "Prison Break", c: [["Apartamento high-end", 2e5]], custo: 25000, solo: null,
      dupla: {T: 1312500, Td: 875000, S: 25000, cut: "livre4", rm: 20, fm: 120, obs: "4 jogadores."}},
   ];
+  // bônus da 1ª conclusão da semana (base: bonus_semanal_1a): os valores acima já o incluem; o botão de cada golpe
+  // tira ele (E.semB1[id]) e o golpe passa a usar d/Td e o [6] dos alvos. O Cayo não tem bônus semanal.
+  const B1 = {oscar: "1,5", dre: "1,222", casino: "1,86", kortz: "4", knoway: "1,86", cluckin: "1,5",
+    dd1: "1,222", dd2: "1,222", dd3: "1,222", fleeca: "1,5", pacific: "1,5", humane: "1,5", seriesa: "1,5", prison: "1,5"};
+  const semB = id => !!B1[id] && !!(E.semB1 || {})[id];
 
   // compras: [nome, preço, preço cheio riscado (opcional), motivo]; o nome é a chave de "adquirido" (o mesmo nome em abas diferentes marca junto)
   // HSW: a 1ª conversão sai grátis pela missão do Hao (o preço cheio varia por carro, então não aparece)
@@ -549,7 +558,8 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     const g = h[E.modo];
     if (!g) return null;
     let rep, best, depois, parte = null, p = 1, pa = null, np = 1;
-    if (E.modo === "solo") { rep = g.r; best = g.rr; depois = g.d; }
+    const sb = semB(h.id);  // bônus semanal desligado: replay e run passam a valer o das outras semanas
+    if (E.modo === "solo") { rep = sb ? g.d : g.r; best = g.rr; depois = g.d; }
     else {
       const c4 = Math.min(E.cut, 55);
       p = g.cut === "livre" ? E.cut / 100 : g.cut === "livre4" ? c4 / 100 : g.cut === "fixo" ? 1 : g.cut;
@@ -560,10 +570,13 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
       // etiqueta só quando a parte do host difere do slider: valor cheio, teto de 55% com 4 jogadores, ou divisão automática
       parte = g.cut === "fixo" ? "host leva o valor cheio" : g.cut === "livre4" ? (E.cut > 55 ? `host ${c4}% (máx. com 4)` : null)
         : g.cut === "livre" ? null : p * 100 !== E.cut ? `cut automático ${p * 100}%` : null;
-      rep = g.T * p - g.S; best = g.TT && g.TT * p - g.S; depois = g.Td * p - g.S;
+      rep = (sb ? g.Td : g.T) * p - g.S; best = g.TT && g.TT * p - g.S; depois = g.Td * p - g.S;
     }
-    // valor por replay de um alvo da lista [nome, solo, take dupla, nota, principal]
-    const alvo = a => E.modo === "solo" ? a[1] : a[2] == null ? null : a[2] * p - g.S;
+    // valor por replay de um alvo da lista [nome, solo, take dupla, nota, principal, limitado, sem bônus]
+    const alvo = a => {
+      const [s, t] = sb && a[6] ? a[6] : [a[1], a[2]];
+      return E.modo === "solo" ? s : t == null ? null : t * p - g.S;
+    };
     const tt = tempos(h.id);
     const rm = minutos(tt.rm) || g.rm, fm = minutos(tt.fm) || g.fm;
     // intervalo por replay: menor alvo, maior possível agora (limitado só se marcado como "obtido"), maior do golpe
@@ -575,7 +588,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
       vgl = Math.max(...L.map(o => o.v));
     }
     const ph = x => x / rm * 60;
-    return {g, rep, depois, parte, rm, fm, tt, alvo, vmn, vat, vgl, pa, np,
+    return {g, rep, depois, parte, rm, fm, tt, alvo, vmn, vat, vgl, pa, np, sb,
       sh: ph(rep), mn: ph(vmn), at: ph(vat), gl: ph(vgl), ph: rep / fm * 60, dh: depois / fm * 60};
   };
   // conclusões do golpe: E.feito["g-" + id]; limite relatado de 2 do mesmo golpe por janela (Cayo 48 min, os outros 60)
@@ -689,7 +702,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     const lim = h.ok ? `<p class="lim ok">${esc(h.ok)}</p>` : "";
     return `<li class="h g5${esperaG(h).n > LIM_N ? " acima" : ""}">
       <div class="nome">
-        <h3>${esc(h.n)}${h.solo ? "" : `<span class="tag" title="exige ${h.dupla.cut === "livre4" ? "4" : "2 ou mais"} jogadores">${h.dupla.cut === "livre4" ? "4" : "2+"}</span>`}${botaoRot(h.id)}</h3>
+        <h3>${esc(h.n)}${h.solo ? "" : `<span class="tag" title="exige ${h.dupla.cut === "livre4" ? "4" : "2 ou mais"} jogadores">${h.dupla.cut === "livre4" ? "4" : "2+"}</span>`}${botaoRot(h.id)}${botaoB1(h.id)}</h3>
         <div class="compra">${compras(h.c)}${x.parte ? `<span class="chip cut">${esc(x.parte)}</span>` : ""}</div>
         <p class="obs">${esc(x.g.obs || "")}</p>
         ${lim}
@@ -707,7 +720,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
         <div class="rot"><span>com preparação</span><span class="big">${$(x.ph)}/h</span></div>
         <div class="trilho"><i style="width:${pct(x.ph)}"></i></div>
         <div class="linha">run de ${campo(h, x, "fm", "minutos da run completa")}</div>
-        <div class="linha">outras semanas ${$(x.dh)}/h</div>
+        ${x.sb ? "" : `<div class="linha">outras semanas ${$(x.dh)}/h</div>`}
         ${parceiro(x, "run", pct)}
       </div>
       ${controleG(h)}
@@ -726,13 +739,14 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
           ? `<th class="n par">${x.np > 1 ? "Cada parceiro" : "Parceiro"}</th>` : ""}<th>Nota</th></tr></thead>
         <tbody>${L.map(({a, v}) => {
           const lim = a[5], tenho = lim && temA(h.id, a[0]), id = `al-${h.id}-${a[0].replace(/\W+/g, "")}`;
-          return `<tr class="${v === x.vat ? "pr" : ""}${lim && !tenho ? " esp" : ""}"><td>${esc(a[0])}${lim
+          // sem o bônus, o "($… com bônus)" do nome não vale: mostra só o nome (a chave do "obtido" continua a[0])
+          return `<tr class="${v === x.vat ? "pr" : ""}${lim && !tenho ? " esp" : ""}"><td>${esc(x.sb ? a[0].replace(/ \(.*\)$/, "") : a[0])}${lim
             ? ` <label class="tenho" for="${id}"><input type="checkbox" id="${id}" data-alv="${esc(h.id + "|" + a[0])}"${tenho ? " checked" : ""}> obtido</label>` : ""}</td>
             <td class="n">${$(v)}</td><td class="n"><b>${$(v / x.rm * 60)}/h</b></td>${x.pa
             ? `<td class="n par">${$(x.pa(v))}</td>` : ""}<td class="nt">${esc(a[3])}</td></tr>`;
         }).join("")}</tbody>
       </table></div>
-      <p>${esc(h.alvos.nota)} Dourado: limitado, só conta se marcado como "obtido".</p>
+      <p>${x.sb ? "Valores sem o bônus semanal (desligado neste golpe)." : esc(h.alvos.nota)} Dourado: limitado, só conta se marcado como "obtido".</p>
     </details>`;
   };
 
@@ -835,7 +849,10 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     ? `<button type="button" class="tg2${ativo(n) ? " on" : ""}" data-ativo="${n.id}" aria-pressed="${ativo(n)}" title="conta no total passivo">${ativo(n) ? "✓ ativo" : "ativo?"}</button>`
     : `<button type="button" class="tg2" disabled title="marque a compra primeiro">ativo?</button>`;
   const naRot = id => !!(E.rot || {})[id];
-  const botaoRot = id => `<button type="button" class="tg2${naRot(id) ? " on" : ""}" data-rot="${id}" aria-pressed="${naRot(id)}" title="soma na rotação">${naRot(id) ? "✓ na rotação" : "rotação?"}</button>`;
+  // bônus semanal ligado (padrão) ou desligado, por golpe
+  const botaoB1 = id => !B1[id] ? "" : `<button type="button" class="tg2${semB(id) ? "" : " on"}" data-b1="${id}" aria-pressed="${!semB(id)}"
+    title="bônus da 1ª conclusão da semana (×${B1[id]}${id === "kortz" ? " no primário" : ""}); com o NoSave ele volta em todo replay. Clique para ${semB(id) ? "ligar" : "desligar"}">${semB(id) ? "" : "✓ "}bônus ×${B1[id]}</button>`;
+  const botaoRot = id =>`<button type="button" class="tg2${naRot(id) ? " on" : ""}" data-rot="${id}" aria-pressed="${naRot(id)}" title="soma na rotação">${naRot(id) ? "✓ na rotação" : "rotação?"}</button>`;
   const linhaN = (n, x, max) => {
     const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + "%";
     const cofre = n.tipo === "cofre";
@@ -1022,8 +1039,12 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
     const p = ev.target.closest("[data-p]"), rs = ev.target.closest("[data-rs]"), al = ev.target.closest("[data-alv]");
     const fe = ev.target.closest("[data-feito]"), de = ev.target.closest("[data-desfaz]");
     const ro = ev.target.closest("[data-rot]"), at = ev.target.closest("[data-ativo]"), vl = ev.target.closest("[data-verlim]");
+    const b1 = ev.target.closest("[data-b1]");
     if (vl) {
       const id = vl.dataset.verlim; VER.has(id) ? VER.delete(id) : VER.add(id);
+    } else if (b1) {
+      const id = b1.dataset.b1, S = E.semB1 = E.semB1 || {};
+      if (S[id]) delete S[id]; else S[id] = true;
     } else if (ro || at) {
       const k = ro ? "rot" : "ativo", id = (ro || at).dataset[k], S = E[k] = E[k] || {};
       if (S[id]) delete S[id]; else S[id] = true;
