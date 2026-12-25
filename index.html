@@ -42,6 +42,7 @@ button, input { font: inherit; color: inherit; }
 header { background: var(--top); border-bottom: 1px solid #16463c; padding-block: 18px; }
 header .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
 h1 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.05; margin: 0; }
+.marca { display: flex; align-items: center; gap: 14px; } .marca img { flex: none; width: clamp(36px, 3.8vw, 48px); height: auto; }
 #achado { margin: 4px 0 0; color: #c9d6d2; }
 #achado b { color: var(--cash); font-weight: 600; }
 .ctl { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
@@ -261,7 +262,7 @@ body[data-tab="negocios"] .t-golpes, body[data-tab="negocios"] .t-missoes, body[
   <div class="wrap">
     <div>
       <div class="topo">
-        <h1 id="titulo">Melhores golpes</h1>
+        <div class="marca"><img src="icon.svg" alt="" width="48" height="48"><h1 id="titulo">Melhores golpes</h1></div>
         <nav class="abas" role="tablist" aria-label="Seções">
           <button type="button" role="tab" id="a-golpes" data-aba="golpes">Golpes</button>
           <button type="button" role="tab" id="a-missoes" data-aba="missoes">Missões</button>
